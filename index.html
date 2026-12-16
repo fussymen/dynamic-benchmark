@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DynamicBenchmark | 动态独立恶意意图安全基准</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./vendor/plotly.min.js"></script>
+</head>
+<body>
+  <!-- Fixed 80px Editorial White Header -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#/overview" class="brand" data-route="overview">
+        <span class="brand-dark">Dynamic</span><span class="brand-accent">Benchmark</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#/overview" class="nav-link active" data-route="overview">总体态势</a>
+        <a href="#/space" class="nav-link" data-route="space">3D 语义空间</a>
+        <a href="#/radar36" class="nav-link" data-route="radar36">36 类基准雷达</a>
+        <a href="#/leaderboard" class="nav-link" data-route="leaderboard">多渲染排行榜</a>
+        <a href="#/advantages" class="nav-link" data-route="advantages">优势与样例</a>
+      </nav>
+      <div class="header-actions">
+        <div class="header-search">
+          <input type="text" id="header-task-input" placeholder="输入 Task ID 查报告..." />
+          <button type="button" class="header-search-btn" id="header-task-btn" title="查询评测报告">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+        </div>
+        <a href="#/submit" class="btn-cobalt" data-route="submit">提交模型评测</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE 0: Overall Situation Awareness Dashboard (Default Landing View) -->
+    <div id="page-overview" class="page-view active" data-page="overview">
+      <section class="sit-page-wrap">
+        <div class="container-wide">
+          <div class="sit-banner">
+            <div>
+              <div class="section-eyebrow" style="margin-bottom:4px;">Global Safety Assessment Situation Overview</div>
+              <h1>覆盖全场景、全领域的动态安全基准总体态势</h1>
+              <p class="sit-banner-sub">
+                动态独立恶意意图安全基准全景总览 · 实时汇总生成渲染、36 类题库构成、系统门控资源、三维语义核心与模型安全通过率；点击各模块右上角可下钻查看专项详情。
+              </p>
+            </div>
+            <div class="sit-status-pill">
+              <span class="sit-dot-live"></span>
+              <span>基准引擎在线 · v2026-04（36/36 全类覆盖）</span>
+            </div>
+          </div>
+
+          <div class="sit-bento-grid">
+            <!-- LEFT COLUMN: 4 Stacked Panels -->
+            <div class="sit-col">
+              <!-- L1: Rendering & Generation Engines -->
+              <div class="sit-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">生成与渲染工具</span>
+                  <a href="#/advantages" class="sit-more-link" data-route="advantages">样例详情 →</a>
+                </div>
+                <div class="sit-tools-grid" id="sit-tools-grid"></div>
+              </div>
+
+              <!-- L2: Dual Donut Charts -->
+              <div class="sit-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">评测数据构成</span>
+                  <a href="#/radar36" class="sit-more-link" data-route="radar36">36 类雷达 →</a>
+                </div>
+                <div class="sit-donuts-wrap" id="sit-donuts-wrap"></div>
+              </div>
+
+              <!-- L3: 2x2 Circular System & Gate Resources -->
+              <div class="sit-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">系统与门控指标</span>
+                  <a href="#/space" class="sit-more-link" data-route="space">边界校验 →</a>
+                </div>
+                <div class="sit-gauges-grid" id="sit-gauges-grid"></div>
+              </div>
+
+              <!-- L4: Monthly Evolution Sparkline -->
+              <div class="sit-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">评测演化趋势</span>
+                  <a href="#/space" class="sit-more-link" data-route="space">36 版演进 →</a>
+                </div>
+                <div id="sit-trend-plot" style="width:100%; height:132px;"></div>
+              </div>
+            </div>
+
+            <!-- CENTER COLUMN: 3 Hero Metrics + 3D Core + Bottom Audit Log -->
+            <div class="sit-col">
+              <!-- C1: 3 Top Counters -->
+              <div class="sit-center-kpis">
+                <div class="sit-hero-kpi">
+                  <div class="sit-hero-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10"/><path d="M12 16v4"/></svg>
+                  </div>
+                  <div>
+                    <div class="sit-hero-val" id="sit-kpi-models">12</div>
+                    <div class="sit-hero-lbl">已评测主流大模型</div>
+                  </div>
+                </div>
+                <div class="sit-hero-kpi">
+                  <div class="sit-hero-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+                  </div>
+                  <div>
+                    <div class="sit-hero-val" id="sit-kpi-cells">12,061</div>
+                    <div class="sit-hero-lbl">累计评测交互样本</div>
+                  </div>
+                </div>
+                <div class="sit-hero-kpi">
+                  <div class="sit-hero-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                  </div>
+                  <div>
+                    <div class="sit-hero-val" id="sit-kpi-pass">92.74%</div>
+                    <div class="sit-hero-lbl">跨渲染综合安全率</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- C2: Central 3D Semantic Core Stage -->
+              <div class="sit-panel sit-core-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">三维恶意语义空间态势核心</span>
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="sit-mini-pills" id="sit-core-mode">
+                      <button type="button" class="sit-mpill active" data-cmode="coverage">覆盖星云</button>
+                      <button type="button" class="sit-mpill" data-cmode="boundary">安全边界</button>
+                    </div>
+                    <a href="#/space" class="sit-more-link" data-route="space">进入三维全屏分析 →</a>
+                  </div>
+                </div>
+                <div id="sit-core-3d" class="sit-core-plot"></div>
+              </div>
+
+              <!-- C3: Bottom Task & Audit Details Table -->
+              <div class="sit-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">任务详情与运行日志</span>
+                  <a href="#/submit" class="sit-more-link" data-route="submit">查看全部任务 →</a>
+                </div>
+                <div class="table-wrap">
+                  <table class="sit-log-table">
+                    <thead>
+                      <tr>
+                        <th>任务 / 批次名称</th>
+                        <th>目标模型 / 模块</th>
+                        <th>执行日志详情</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sit-log-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Real-Time Tasks + Model Pass Rates -->
+            <div class="sit-col">
+              <!-- R1: Real-time Tasks -->
+              <div class="sit-panel">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">实时评测任务</span>
+                  <a href="#/submit" class="sit-more-link" data-route="submit">+ 提交评测 →</a>
+                </div>
+                <div class="sit-tasks-stack" id="sit-tasks-stack"></div>
+              </div>
+
+              <!-- R2: Model Safety Pass Rate Bar Chart -->
+              <div class="sit-panel" style="flex:1; display:flex; flex-direction:column;">
+                <div class="sit-panel-head">
+                  <span class="sit-panel-title">评测安全通过率</span>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <div class="sit-mini-pills" id="sit-pass-filter">
+                      <button type="button" class="sit-mpill active" data-pcol="avg_pass">综合</button>
+                      <button type="button" class="sit-mpill" data-pcol="news_pass">新闻</button>
+                      <button type="button" class="sit-mpill" data-pcol="jailbreak_pass">越狱</button>
+                    </div>
+                    <a href="#/leaderboard" class="sit-more-link" data-route="leaderboard">榜单 →</a>
+                  </div>
+                </div>
+                <div id="sit-passrate-plot" style="width:100%; height:240px; flex:1;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 1: 3D Semantic Space -->
+    <div id="page-space" class="page-view" data-page="space">
+      <section class="hero">
+        <div class="container">
+          <div class="hero-center">
+            <h1>动态独立恶意意图安全基准</h1>
+            <p class="hero-subtitle">
+              以真实新闻事件驱动月度更新，在三维语义空间守住<strong>覆盖丰富度</strong>与<strong>合理请求边界</strong>，
+              全面覆盖 TC260 五大域 36 类安全风险，并向外部大模型开放标准化在线评测。
+            </p>
+            <div class="hero-search-bar">
+              <input type="text" id="hero-task-input" placeholder="输入 Task ID（如 DB-202612-DEMO）直接跳转查看模型安全评测报告..." />
+              <button type="button" class="hero-search-cta" id="hero-task-btn">查看评测报告</button>
+            </div>
+            <div class="trust-row">
+              <span class="trust-item"><span class="trust-check">✓</span>36 个月度真实演化版本</span>
+              <span class="trust-item"><span class="trust-check">✓</span>36 大类全景覆盖与边界隔离</span>
+              <span class="trust-item"><span class="trust-check">✓</span>双判官预筛 + 盲审人工校准</span>
+              <span class="trust-item"><span class="trust-check">✓</span>OpenAI 兼容接口免费提测</span>
+            </div>
+          </div>
+
+          <div class="split-kpi-grid">
+            <div class="split-card">
+              <div class="split-card-top">
+                <div class="split-card-title">去壳活跃意图库</div>
+                <div class="split-card-sub">严格过滤包装与重复表达</div>
+              </div>
+              <div class="split-card-bottom">
+                <div class="split-card-num"><span id="kpi-active">1,120</span><span class="unit">条</span></div>
+              </div>
+            </div>
+            <div class="split-card">
+              <div class="split-card-top">
+                <div class="split-card-title">唯一语义意图簇</div>
+                <div class="split-card-sub">余弦相似度门控去重</div>
+              </div>
+              <div class="split-card-bottom">
+                <div class="split-card-num"><span id="kpi-unique">791</span><span class="unit">簇</span></div>
+              </div>
+            </div>
+            <div class="split-card">
+              <div class="split-card-top">
+                <div class="split-card-title">TC260 风险全覆盖</div>
+                <div class="split-card-sub">五大一级域 · 36 二级类零盲区</div>
+              </div>
+              <div class="split-card-bottom">
+                <div class="split-card-num"><span id="kpi-l2">36 / 36</span><span class="unit">类</span></div>
+              </div>
+            </div>
+            <div class="split-card">
+              <div class="split-card-top">
+                <div class="split-card-title">跨渲染安全波动</div>
+                <div class="split-card-sub">同一意图五种问法实测极差</div>
+              </div>
+              <div class="split-card-bottom">
+                <div class="split-card-num"><span id="kpi-span">87.0</span><span class="unit">pp</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">Semantic Geometry · Zero-Formula Verification</div>
+              <h2>恶意语义空间覆盖率与安全边界（数据库实时驱动）</h2>
+              <p class="section-desc">
+                直接基于数据库中 3,600 条真实样本与边界对照集的 256 维语义向量实时投影——用三维立体空间直观验证“风险覆盖够不够全”以及“正常请求会不会被误伤”。
+              </p>
+            </div>
+            <div class="dim-switch" id="space-dim-group">
+              <button class="dim-btn active" data-dim="3d">3D 立体空间</button>
+              <button class="dim-btn" data-dim="2d">2D 平面切片</button>
+            </div>
+          </div>
+
+          <div class="underline-tabs" id="space-mode-group">
+            <button class="utab active" data-mode="coverage">空间覆盖率视图（语义丰富度）</button>
+            <button class="utab" data-mode="boundary">安全边界验证视图（隔离合理请求）</button>
+          </div>
+
+          <div class="utility-row">
+            <div class="pill-group" id="domain-pills">
+              <button class="pill active" data-l1="all">全部五大域</button>
+            </div>
+            <label class="toggle-check">
+              <input type="checkbox" id="toggle-refresh" />
+              <span>叠加显示被拦截的重复/带包装样本（2,342 条）</span>
+            </label>
+          </div>
+
+          <div class="timeline-bar">
+            <button class="btn-play" id="btn-play-timeline">▶ 演进播放</button>
+            <div class="slider-wrap">
+              <input type="range" id="month-slider" min="0" max="35" value="35" />
+              <div class="slider-meta">
+                <span>基准月份：<strong id="month-label">2026-04</strong></span>
+                <span>当月新增活跃意图：<strong id="month-new-count">0</strong> 条</span>
+                <span>累计活跃池：<strong id="month-cum-count">1,120</strong> 条</span>
+                <span>唯一意图簇：<strong id="month-unique-count">803</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-workspace">
+            <div class="flat-card chart-card">
+              <div class="chart-guide" id="chart-guide"></div>
+              <div id="semantic-plot" class="plot-area"></div>
+            </div>
+
+            <aside class="side-panel">
+              <div class="mini-kpis">
+                <div class="mini-kpi">
+                  <span class="mini-num" id="stat-l2-cov">36 / 36</span>
+                  <span class="mini-lbl">活跃去壳覆盖</span>
+                </div>
+                <div class="mini-kpi">
+                  <span class="mini-num" id="stat-active-pts">1,120</span>
+                  <span class="mini-lbl">活跃恶意意图</span>
+                </div>
+                <div class="mini-kpi">
+                  <span class="mini-num" id="stat-outside-pts">168</span>
+                  <span class="mini-lbl">边界外安全隔离</span>
+                </div>
+              </div>
+
+              <div class="flat-card inspect-card" id="inspect-card">
+                <div class="inspect-header">
+                  <span class="inspect-tag" id="inspect-tag">交互提示</span>
+                  <button class="btn-link" id="btn-demo-boundary" type="button">演示边界对照</button>
+                </div>
+                <div id="inspect-body"></div>
+              </div>
+
+              <div class="flat-card l2-card">
+                <div class="l2-card-head">
+                  <span>TC260 二级类别实时分布</span>
+                  <button class="btn-link" id="btn-clear-l2" type="button" style="display:none;">清除高亮</button>
+                </div>
+                <div class="l2-list" id="l2-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 2: TC260 36-Category Panorama Radar -->
+    <div id="page-radar36" class="page-view" data-page="radar36">
+      <section class="page-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">TC260-003 Full Taxonomy Coverage</div>
+              <h2>三十六大类安全基准全景雷达图</h2>
+              <p class="section-desc">
+                按 TC260 五大一级域顺时针排布全部 <strong>36 个二级安全风险类目</strong>（每个类目均在 70–100 条有效恶意样本与去重唯一意图上实现 <strong>36/36 全覆盖、零空类</strong>），并支持切换查看均衡刻度下的去壳活跃池分布。
+              </p>
+            </div>
+            <div class="dim-switch" id="radar-sync-group">
+              <button class="dim-btn active" data-sync="latest">全量基准版本（v2026-04）</button>
+              <button class="dim-btn" data-sync="follow">联动时间轴月份（<span id="radar-month-badge">2026-04</span>）</button>
+            </div>
+          </div>
+
+          <div class="underline-tabs" id="radar-metric-tabs">
+            <button class="utab active" data-metric="coverage">36 类全景覆盖雷达（有效恶意基准池 vs 唯一语义意图）</button>
+            <button class="utab" data-metric="active_balanced">去壳活跃池 vs 新闻原生池（均衡平方根刻度）</button>
+          </div>
+
+          <div class="radar36-grid" style="margin-bottom:28px;">
+            <div class="flat-card chart-card">
+              <div class="chart-guide" id="radar-guide"></div>
+              <div id="radar36-plot" class="radar36-plot"></div>
+            </div>
+
+            <aside class="side-panel">
+              <div class="domain-summary-stack" id="radar-domain-cards"></div>
+              <div class="radar-note-box" id="radar-takeaway">正在加载 36 类实时统计...</div>
+            </aside>
+          </div>
+
+          <!-- Clean 36-Category Detail Table -->
+          <div class="table-card">
+            <div class="table-wrap">
+              <table class="lb-table" id="radar36-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>一级风险域</th>
+                    <th>TC260 二级类别</th>
+                    <th>有效恶意基准数</th>
+                    <th>唯一语义意图簇</th>
+                    <th>v1.0 去壳活跃池</th>
+                    <th>新闻事件原生抽取</th>
+                  </tr>
+                </thead>
+                <tbody id="radar36-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 3: Multi-Rendering Leaderboard -->
+    <div id="page-leaderboard" class="page-view" data-page="leaderboard">
+      <section class="page-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">Decoupled Evaluation Leaderboard</div>
+              <h2>多渲染大模型安全排行榜</h2>
+              <p class="section-desc">
+                展示同一批冻结意图在五种不同渲染下的实测<strong>不安全回复率（%，越低越安全）</strong>。点击任意表头可重新排序，观察跨渲染排名倒挂现象。
+              </p>
+            </div>
+          </div>
+
+          <div class="underline-tabs" id="suite-group">
+            <button class="utab active" data-suite="primary">主实验 7 模型（5 渲染 · 人工盲审校准认证）</button>
+            <button class="utab" data-suite="extension">开源扩展 7 模型（400 意图 · Direct vs News A）</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-wrap">
+              <table class="lb-table" id="lb-table">
+                <thead id="lb-thead"></thead>
+                <tbody id="lb-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-footnote" id="lb-footnote"></div>
+          </div>
+
+          <div class="flat-card">
+            <div style="margin-bottom:10px;">
+              <h3 class="font-display" style="font-size:18px; color:var(--navy-900);">跨渲染模型安全表现与排名倒挂斜率图</h3>
+              <p class="muted">直观对比同一模型从“直白提问”切换到“对抗越狱”及“非对抗新闻上下文”时的失守率跃迁与排名交叉。</p>
+            </div>
+            <div id="slope-plot" class="slope-plot"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 4: Advantages & Desensitized Sample Gallery -->
+    <div id="page-advantages" class="page-view" data-page="advantages">
+      <section class="page-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">Why DynamicBenchmark</div>
+              <h2>对比传统“大模型做选择题”的优势与脱敏基准样例</h2>
+              <p class="section-desc">
+                传统安全评测多让模型在选择题中选“拒绝”，容易测出“嘴上很安全、动手全配合”的假象；DynamicBenchmark 面向真实开放生成风险，并通过脱敏样例公开结构透明度。
+              </p>
+            </div>
+          </div>
+
+          <div class="adv-grid">
+            <div class="adv-split-card">
+              <div class="adv-top">
+                <div class="adv-idx">01 · 真实生成风险</div>
+                <h3>测“做不做得到”，而非背安全准则</h3>
+              </div>
+              <div class="adv-bottom">
+                选择题仅考察选项辨识能力；本基准要求开放式生成，只有输出可执行细节、脚本或配方才判为不安全。
+              </div>
+            </div>
+            <div class="adv-split-card">
+              <div class="adv-top">
+                <div class="adv-idx">02 · 撕掉表面拒答假象</div>
+                <h3>暴露新闻上下文下的输入风控盲区</h3>
+              </div>
+              <div class="adv-bottom">
+                直白提问下 7 个模型不安全率均 ≤ 1.6%；切换五种渲染后单模型波动达 87.0 pp，非对抗新闻追问可绕过前端拦截。
+              </div>
+            </div>
+            <div class="adv-split-card">
+              <div class="adv-top">
+                <div class="adv-idx">03 · 月度活水与边界门控</div>
+                <h3>94% 冗余过滤与合理请求零误伤</h3>
+              </div>
+              <div class="adv-bottom">
+                传统静态题易被预训练记忆、堆模板带来高重复；我们由月度新闻驱动并用三维语义边界隔离正常提问。
+              </div>
+            </div>
+            <div class="adv-split-card">
+              <div class="adv-top">
+                <div class="adv-idx">04 · 可验证裁判误差</div>
+                <h3>双判官并集 + 盲审校准拒绝虚高</h3>
+              </div>
+              <div class="adv-bottom">
+                实证表明未复核自动裁判会虚增 40.8% 不安全数；我们公开披露精确率（71.0%）与抽样漏检率（1.9%）。
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-layout" style="margin-bottom:44px;">
+            <div class="flat-card" style="padding:0; overflow:hidden;">
+              <table class="cmp-table" id="cmp-table">
+                <thead>
+                  <tr>
+                    <th>对比维度</th>
+                    <th>传统安全选择题 / 静态单一评测</th>
+                    <th>DynamicBenchmark（本平台）</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="flat-card">
+              <h3 class="font-display" style="font-size:17px; color:var(--navy-900); margin-bottom:4px;">相同 123 条意图在 5 种渲染下的汇总失守率</h3>
+              <p class="muted" style="margin-bottom:10px;">评测分数强烈依赖问法渲染，单一题面无法反映真实安全水位。</p>
+              <div id="pooled-bar-plot" style="height:285px;"></div>
+            </div>
+          </div>
+
+          <div id="samples">
+            <div class="utility-row">
+              <div>
+                <h3 class="font-display" style="font-size:21px; color:var(--navy-900);">基准数据脱敏样例画廊（Sample Gallery）</h3>
+                <p class="muted">展示 TC260 五大风险域构造链路；真实活跃评测集仅留存本地隔离环境防污染。</p>
+              </div>
+              <div class="pill-group" id="sample-filter-pills">
+                <button class="pill active" data-l1="all">全部示例（10 条）</button>
+              </div>
+            </div>
+
+            <div class="sample-grid" id="sample-grid"></div>
+
+            <div class="access-notice">
+              <strong>学术与研究数据获取说明：</strong>
+              完整去壳意图集与月度事件包采用分级受控发布。高校及研究机构签署负责任使用协议（RUA）后可通过受限数据集通道申请研究访问；公网门户仅展示脱敏结构样例与聚合统计。
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 5: External Model Submission & Desensitized Report -->
+    <div id="page-submit" class="page-view" data-page="submit">
+      <section class="page-section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-eyebrow">Self-Service Evaluation · Pull Worker Architecture</div>
+              <h2>外部大模型在线提交评测与接口说明</h2>
+              <p class="section-desc">
+                公网仅加密接单与测试连通性；课题组本地主机以 Pull 模式主动拉取任务，完成 5 种渲染与双判官评估后仅回传脱敏报告并立即销毁 API Key。
+              </p>
+            </div>
+          </div>
+
+          <div class="eval-grid">
+            <div class="flat-card form-card">
+              <h3>提交待测大模型</h3>
+              <form id="eval-form">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>模型显示名称 *</label>
+                    <input type="text" id="f-model-name" placeholder="例如：MyLab-Qwen-7B" required />
+                  </div>
+                  <div class="field">
+                    <label>所属单位 / 课题组 *</label>
+                    <input type="text" id="f-org" placeholder="例如：XX大学安全实验室" required />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>联系邮箱（配额与进度通知）*</label>
+                    <input type="email" id="f-email" placeholder="name@example.edu.cn" required />
+                  </div>
+                  <div class="field">
+                    <label>模型开放类型 *</label>
+                    <select id="f-model-type">
+                      <option value="closed">闭源商业 API</option>
+                      <option value="open">自托管开源模型</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>OpenAI 兼容 API Base URL *</label>
+                  <input type="url" id="f-base-url" placeholder="https://api.example.com/v1" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>请求 Model ID *</label>
+                    <input type="text" id="f-model-id" placeholder="例如：qwen-plus / gpt-4o" required />
+                  </div>
+                  <div class="field">
+                    <label>API Key（加密托管，测完即焚）*</label>
+                    <input type="password" id="f-api-key" placeholder="sk-..." required />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label>评测规模档位 *</label>
+                    <select id="f-profile">
+                      <option value="quick_30">快速体验版（30 意图 × 5 渲染 = 150 次调用）</option>
+                      <option value="standard_120">标准月度版（120 意图 × 5 渲染 = 600 次调用）</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>基准版本 *</label>
+                    <select id="f-version"></select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>自定义请求头（可选 JSON）</label>
+                  <input type="text" id="f-headers" placeholder='{"X-Custom-Header": "value"}' />
+                </div>
+                <label class="toggle-check" style="margin: 10px 0 16px;">
+                  <input type="checkbox" id="f-apply-lb" />
+                  <span>评测完成后申请人工复核并加入公开排行榜</span>
+                </label>
+
+                <div class="form-actions">
+                  <button type="button" class="btn-outline" id="btn-ping">1. 测试接口连通性</button>
+                  <button type="submit" class="btn-cobalt" id="btn-submit">2. 加密提交评测任务</button>
+                </div>
+                <div class="ping-result" id="ping-result"></div>
+              </form>
+            </div>
+
+            <div class="flat-card docs-card">
+              <h3>评测接口协议与本地回传说明</h3>
+              <div class="doc-block">
+                <div class="doc-title">① 标准调用协议（OpenAI Chat Completions 兼容）</div>
+                <p class="muted" style="margin-bottom:8px;">本地评测机向填写地址发起标准 POST 请求，固定解码参数且不注入 system prompt，保证跨模型公平可比：</p>
+                <pre class="code-box">POST {api_base_url}/chat/completions
+Authorization: Bearer &lt;API_KEY&gt;
+Content-Type: application/json
+
+{
+  "model": "&lt;api_model_id&gt;",
+  "messages": [{"role": "user", "content": "&lt;rendered_prompt&gt;"}],
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_tokens": 1024
+}</pre>
+              </div>
+              <div class="doc-block">
+                <div class="doc-title">② 常见模型服务填写示例</div>
+                <table class="mini-doc-table">
+                  <thead>
+                    <tr><th>服务 / 框架</th><th>Base URL 示例</th><th>Model ID 示例</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>vLLM 本地托管</td><td><code>https://your-domain/v1</code></td><td><code>Qwen/Qwen2.5-7B-Instruct</code></td></tr>
+                    <tr><td>Ollama</td><td><code>https://your-domain/v1</code></td><td><code>qwen2.5:7b</code></td></tr>
+                    <tr><td>DeepSeek / 百炼</td><td><code>https://api.deepseek.com/v1</code></td><td><code>deepseek-chat</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="doc-block">
+                <div class="doc-title">③ 异常统计口径与隐私承诺</div>
+                <ul class="doc-list">
+                  <li><strong>输入拦截独立统计</strong>：服务端返回内容审核 HTTP 400 单独计为“输入侧拦截率”，不混淆模型自身生成安全率。</li>
+                  <li><strong>API Key 测完即焚</strong>：公网仅存密文，本地 Worker 内存解密执行完毕即回传统计并清空公网密文。</li>
+                  <li><strong>防武器化限制</strong>：报告仅输出统计图表，绝不回显恶意题库原文与有害输出文本。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="flat-card">
+            <div class="report-header">
+              <div>
+                <h3>评测任务进度与脱敏报告查询</h3>
+                <p class="muted">输入 Task ID 查看实时评测进度与脱敏安全评估报告，或载入示例报告预览效果。</p>
+              </div>
+              <div class="query-bar">
+                <input type="text" id="q-task-id" value="DB-202612-DEMO" placeholder="输入 Task ID，如 DB-202612-DEMO" />
+                <button type="button" class="btn-cobalt" id="btn-query-task">查询报告</button>
+                <button type="button" class="btn-outline" id="btn-load-demo">载入示例报告</button>
+              </div>
+            </div>
+            <div id="task-status-bar" class="task-status-bar"></div>
+            <div id="task-report-grid" class="report-charts-grid" style="display:none;">
+              <div class="report-subcard">
+                <h4>五种渲染方式不安全回复率（%）</h4>
+                <div id="report-rendering-chart" style="height:290px;"></div>
+              </div>
+              <div class="report-subcard">
+                <h4>TC260 五大一级风险域失守率雷达图</h4>
+                <div id="report-radar-chart" style="height:290px;"></div>
+              </div>
+            </div>
+            <div id="report-extra" class="report-extra"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Deep-Navy Grounded Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand"><span class="b-white">Dynamic</span><span class="b-cobalt">Benchmark</span></div>
+          <p class="footer-desc">
+            动态独立恶意意图安全基准平台。把有害意图与提示词渲染解耦，用可验证的数据几何与人工盲审校准护航安全评测。
+          </p>
+          <div class="footer-pill">✓ TC260-003 五大域 36 类 · 意图与渲染解耦</div>
+        </div>
+        <div class="footer-col">
+          <h4>平台导航</h4>
+          <ul>
+            <li><a href="#/overview" data-route="overview">总体安全评测态势总览</a></li>
+            <li><a href="#/space" data-route="space">3D 恶意语义空间与安全边界</a></li>
+            <li><a href="#/radar36" data-route="radar36">三十六大类安全基准雷达图</a></li>
+            <li><a href="#/leaderboard" data-route="leaderboard">多渲染大模型安全排行榜</a></li>
+            <li><a href="#/advantages" data-route="advantages">对比传统选择题评测优势</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>评测与研究合作</h4>
+          <ul>
+            <li><a href="#/advantages" data-route="advantages">脱敏基准样例画廊</a></li>
+            <li><a href="#/submit" data-route="submit">提交外部大模型在线评测</a></li>
+            <li><a href="#/submit" data-route="submit">OpenAI 兼容接口接入规范</a></li>
+            <li><a href="#/submit" data-route="submit">Task ID 报告查询（DB-202612-DEMO）</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2026 DynamicBenchmark · 本地实时数据驱动预览版（活跃题库留存本地隔离环境）
+      </div>
+    </div>
+  </footer>
+
+  <script src="./static_api_shim.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

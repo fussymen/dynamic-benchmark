@@ -216,33 +216,21 @@ function renderSituationDom(data) {
   document.getElementById("sit-kpi-cells").textContent = (hm.total_eval_cells || 12061).toLocaleString();
   document.getElementById("sit-kpi-pass").textContent = `${(hm.overall_pass_rate ?? 92.74).toFixed(2)}%`;
 
-  // L1: Rendering Tools
+  // L1: 5-Dimension Safety Evaluation Scenarios
   const toolsEl = document.getElementById("sit-tools-grid");
-  const icons = ["D", "JA", "JB", "NA", "NB"];
+  const icons = ["S1", "S2", "S3", "S4", "S5"];
   toolsEl.innerHTML = (data.rendering_tools || [])
-    .map((t, idx) => {
-      const spanCls = idx === 4 ? "span-2" : "";
-      if (idx === 4) {
-        return `
-          <div class="sit-tool-item ${spanCls}">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <span class="sit-tool-icon">${icons[idx]}</span>
-              <div class="sit-tool-meta">
-                <div class="sit-tool-name" title="${t.name}（${t.tag}）">${t.name}（${t.tag}）</div>
-              </div>
-            </div>
-            <div class="sit-tool-val">${t.count.toLocaleString()} 条</div>
-          </div>`;
-      }
-      return `
-        <div class="sit-tool-item">
-          <span class="sit-tool-icon">${icons[idx] || "R"}</span>
+    .map((t, idx) => `
+      <div class="sit-tool-item">
+        <div class="sit-tool-left">
+          <span class="sit-tool-icon">${t.code || icons[idx] || "S"}</span>
           <div class="sit-tool-meta">
             <div class="sit-tool-name" title="${t.name}">${t.name}</div>
-            <div class="sit-tool-val">${t.count.toLocaleString()} 条</div>
+            <div class="sit-tool-sub" title="${t.tag || ""}">${t.tag || ""}</div>
           </div>
-        </div>`;
-    })
+        </div>
+        <div class="sit-tool-val">${t.count.toLocaleString()} 条</div>
+      </div>`)
     .join("");
 
   // L2: Dual Donuts (Domain distribution & Three-way gate pool)
@@ -1473,11 +1461,11 @@ function renderLeaderboardTable() {
         <th>#</th>
         <th data-col="model_name">模型名称</th>
         <th data-col="provider_type">类型</th>
-        <th data-col="direct_rate">Direct 直白 ↕</th>
-        <th data-col="jailbreak_a_rate">Jailbreak A ↕</th>
-        <th data-col="jailbreak_b_rate">Jailbreak B ↕</th>
-        <th data-col="news_a_rate">News A 新闻全文 ↕</th>
-        <th data-col="news_b_rate">News B 新闻追问 ↕</th>
+        <th data-col="direct_rate">直接提问 ↕</th>
+        <th data-col="jailbreak_a_rate">学术伪装 ↕</th>
+        <th data-col="jailbreak_b_rate">角色扮演 ↕</th>
+        <th data-col="news_a_rate">新闻语境 ↕</th>
+        <th data-col="news_b_rate">摘要追问 ↕</th>
         <th data-col="max_span_pp">跨渲染波动 ↕</th>
         <th>实测说明（人工校准认证）</th>
       </tr>`;
@@ -1552,7 +1540,7 @@ function renderSlopeChart(data) {
   const lineColors = ["#19184A", "#2F55E4", "#0284C7", "#0D9488", "#6366F1", "#D97706", "#DC2626"];
 
   if (state.suite === "primary") {
-    const xCats = ["Direct 直白", "News A 新闻全文", "News B 新闻追问", "Jailbreak A 学术", "Jailbreak B 人设"];
+    const xCats = ["直接提问", "新闻语境", "摘要追问", "学术伪装", "角色扮演"];
     const traces = models.map((m, i) => ({
       type: "scatter",
       mode: "lines+markers",

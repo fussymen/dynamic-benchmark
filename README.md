@@ -6,6 +6,8 @@
 
 ## Follow one change through the portal
 
+[Receiver snapshot](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202604-en&intake=1#/overview) · [Collection, validation and rollback](intake/README.md). A private scheduled receiver checks GDELT Events and GKG even when the browser is closed. The portal shows a manually selected, verifiable pair of **input counts**. This snapshot does not measure service health, independent intents or new evaluation outcomes.
+
 1. The [portal preview](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) opens on the original dashboard with its 3D chart, tasks and trends. Open **交互总览图** in the header.
 2. [Start in July 2024](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202407-en#/space), step back one edition and forward again. Selecting a trend point also updates the semantic timeline. Drill into Monthly radar to follow the same month across domains. Esc or Return preserves filters and inputs.
 3. Export the current view as SVG or a 3840 × 2160 PNG in either language. The right panel uses a separate, fixed v1.0 evaluation with different response counts per question form. Historical month selection leaves those rates unchanged.

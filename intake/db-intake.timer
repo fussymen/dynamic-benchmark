@@ -1,0 +1,12 @@
+[Unit]
+Description=Check for newly published batches and recover gaps
+
+[Timer]
+OnCalendar=*-*-* *:00/5:00 UTC
+Persistent=true
+AccuracySec=15s
+RandomizedDelaySec=20s
+Unit=db-intake.service
+
+[Install]
+WantedBy=timers.target

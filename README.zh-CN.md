@@ -6,6 +6,8 @@
 
 ## 在原门户中查看变化
 
+[后台采集快照](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202604-zh&intake=1#/overview) · [采集、校验和回退](intake/README.md)。浏览器关闭后，私有定时服务仍按批采集 GDELT 的 Events 与 GKG。页面显示经人工选取、可核验的静态输入计数，不反映实时健康状态。事件 ID 和网页标识分别去重，不相加，不当作独立意图。待审记录不会改变题库、榜单或固定评测。
+
 1. 打开[总体态势](https://fussymen.github.io/dynamic-benchmark-atlas/portal/)，原有的三维图、任务和趋势保留在首页。点击右上方的「交互总览图」。
 2. [定位 2024 年 7 月](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202407-zh#/space)，回退一个版本，再前进一版。点选累计趋势上的月份，同步语义空间。选择「本月雷达」可按领域下钻。按 Esc 或「返回原页」保留筛选及输入。
 3. 切换中英文并导出 SVG 或 3840 × 2160 PNG。右栏是独立的 v1.0 固定评测，各问法有效回复数不同，选择历史月份不会改写分数。排行榜、样例、模拟提交和报告查询仍在原页。**仅用虚构占位值，不要填写真实凭据或个人信息。**

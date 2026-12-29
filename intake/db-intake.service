@@ -1,0 +1,36 @@
+[Unit]
+Description=Receive public GDELT metadata into a private ledger
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=db-intake
+Group=db-intake
+StateDirectory=db-intake
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/db-intake
+ExecStart=/usr/bin/python3 -I -B /opt/db-intake/intake.py tick
+TimeoutStartSec=180
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+MemoryMax=256M
+MemorySwapMax=0
+CPUQuota=50%
+TasksMax=12
+LimitNOFILE=128
+Nice=10

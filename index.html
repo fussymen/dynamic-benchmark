@@ -44,17 +44,17 @@
               <div class="section-eyebrow" style="margin-bottom:4px;">Global Safety Assessment Situation Overview</div>
               <h1>覆盖全场景、全领域的动态安全基准总体态势</h1>
               <p class="sit-banner-sub">
-                动态独立恶意意图安全基准全景总览 · 实时汇总生成渲染、36 类题库构成、系统门控资源、三维语义核心与模型安全通过率；点击各模块右上角可下钻查看专项详情。
+                浏览历史题库、36 类覆盖、三维语义空间与固定评测。后台采集快照另列，模型提交和任务报告为示例。
               </p>
             </div>
             <div class="release-access">
+              <button type="button" class="receipt-open" hidden aria-haspopup="dialog">后台采集快照</button>
               <button type="button" class="release-open" hidden aria-haspopup="dialog">
                 <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 2v16h16M6 14V8m5 6V4m5 10v-4"/></svg>
                 交互总览图
               </button>
               <div class="sit-status-pill">
-                <span class="sit-dot-live"></span>
-                <span>基准引擎在线 · v2026-04（36/36 全类覆盖）</span>
+                <span>历史版本 · v2026-04（36/36 全类覆盖）</span>
               </div>
             </div>
           </div>
@@ -173,7 +173,7 @@
               <!-- R1: Real-time Tasks -->
               <div class="sit-panel">
                 <div class="sit-panel-head">
-                  <span class="sit-panel-title">实时评测任务</span>
+                  <span class="sit-panel-title">示例评测任务</span>
                   <a href="#/submit" class="sit-more-link" data-route="submit">+ 提交评测 →</a>
                 </div>
                 <div class="sit-tasks-stack" id="sit-tasks-stack"></div>
@@ -208,7 +208,7 @@
             <h1>动态独立恶意意图安全基准</h1>
             <p class="hero-subtitle">
               以真实新闻事件驱动月度更新，在三维语义空间守住<strong>覆盖丰富度</strong>与<strong>合理请求边界</strong>，
-              全面覆盖 TC260 五大域 36 类安全风险，并向外部大模型开放标准化在线评测。
+              覆盖 TC260 五大域 36 类安全风险。模型提交与评测报告为静态演示。
             </p>
             <div class="hero-search-bar">
               <input type="text" id="hero-task-input" placeholder="输入 Task ID（如 DB-202612-DEMO）直接跳转查看模型安全评测报告..." />
@@ -268,9 +268,9 @@
           <div class="section-head">
             <div>
               <div class="section-eyebrow">Semantic Geometry · Zero-Formula Verification</div>
-              <h2>恶意语义空间覆盖率与安全边界（数据库实时驱动）</h2>
+              <h2>恶意语义空间覆盖率与安全边界（历史快照）</h2>
               <p class="section-desc">
-                直接基于数据库中 3,600 条真实样本与边界对照集的 256 维语义向量实时投影——用三维立体空间直观验证“风险覆盖够不够全”以及“正常请求会不会被误伤”。
+                查看已有的 3,600 条候选和边界对照集的投影，比较不同月份的覆盖与近邻。空间距离只提供复核线索。
               </p>
             </div>
             <div class="dim-switch" id="space-dim-group">
@@ -339,7 +339,7 @@
 
               <div class="flat-card l2-card">
                 <div class="l2-card-head">
-                  <span>TC260 二级类别实时分布</span>
+                  <span>TC260 二级类别分布</span>
                   <button class="btn-link" id="btn-clear-l2" type="button" style="display:none;">清除高亮</button>
                 </div>
                 <div class="l2-list" id="l2-list"></div>
@@ -381,7 +381,7 @@
 
             <aside class="side-panel">
               <div class="domain-summary-stack" id="radar-domain-cards"></div>
-              <div class="radar-note-box" id="radar-takeaway">正在加载 36 类实时统计...</div>
+              <div class="radar-note-box" id="radar-takeaway">正在加载 36 类统计...</div>
             </aside>
           </div>
 
@@ -550,7 +550,7 @@
           <div class="section-head">
             <div>
               <div class="section-eyebrow">Self-Service Evaluation · Pull Worker Architecture</div>
-              <h2>外部大模型在线提交评测与接口说明</h2>
+              <h2>外部大模型提交演示与接口说明</h2>
               <p class="section-desc">
                 本静态页面仅在浏览器内模拟连通性、提交与报告展示。请填写虚构占位值，不要输入真实密钥或个人信息。下方协议为系统设计说明。
               </p>
@@ -673,7 +673,7 @@ Content-Type: application/json
             <div class="report-header">
               <div>
                 <h3>评测任务进度与脱敏报告查询</h3>
-                <p class="muted">输入 Task ID 查看实时评测进度与脱敏安全评估报告，或载入示例报告预览效果。</p>
+                <p class="muted">输入演示 Task ID 查看模拟进度与报告，或载入示例报告预览效果。</p>
               </div>
               <div class="query-bar">
                 <input type="text" id="q-task-id" value="DB-202612-DEMO" placeholder="输入 Task ID，如 DB-202612-DEMO" />
@@ -724,14 +724,14 @@ Content-Type: application/json
           <h4>评测与研究合作</h4>
           <ul>
             <li><a href="#/advantages" data-route="advantages">脱敏基准样例画廊</a></li>
-            <li><a href="#/submit" data-route="submit">提交外部大模型在线评测</a></li>
+            <li><a href="#/submit" data-route="submit">外部大模型评测演示</a></li>
             <li><a href="#/submit" data-route="submit">OpenAI 兼容接口接入规范</a></li>
             <li><a href="#/submit" data-route="submit">Task ID 报告查询（DB-202612-DEMO）</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
-        © 2026 DynamicBenchmark · 本地实时数据驱动预览版（活跃题库留存本地隔离环境）
+        © 2026 DynamicBenchmark · 历史题库与固定评测预览。后台采集快照独立展示。
       </div>
     </div>
   </footer>

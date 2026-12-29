@@ -1,5 +1,8 @@
 /* Portal additions only. The figure never replaces an existing navigation tab. */
-.release-access{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.release-access{display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-end;gap:8px}
+.release-access .sit-status-pill{flex-basis:100%;justify-content:flex-end}
+.receipt-open{color:#076858;background:#f2fcf9;border:1px solid #9ecfc7;border-radius:9px;padding:8px 12px;font:600 14px/1.25 "Microsoft YaHei",sans-serif;cursor:pointer}
+.receipt-open:hover{background:#dff6ef}
 .release-open{border:1px solid var(--cobalt-500);background:var(--cobalt-500);color:white;border-radius:9px;padding:8px 16px;display:inline-flex;align-items:center;gap:7px;font:600 14px/1.25 "Microsoft YaHei",sans-serif;cursor:pointer}
 .release-open[hidden]{display:none}
 .release-open:hover{background:#183fc4}
@@ -27,6 +30,15 @@ body:has(#release-map[open]){overflow:hidden}
 #release-map .map-note[hidden]{display:none}
 #release-map .map-feed b{color:#076858}
 #release-map .map-feed b.issue{color:#a23b18}
+#release-map .map-receipt{margin:10px 2%;padding:16px;border:1px solid #ccd9ef;border-radius:12px;overflow-wrap:anywhere;background:#f6f9ff;font-variant-numeric:tabular-nums}
+#release-map .map-receipt strong{font-size:17px}
+#release-map .map-receipt .batch-id{display:inline-block;color:#334f8e;margin-inline-start:12px}
+#release-map .map-receipt .issue{color:#a23b18}
+#release-map .receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:10px;margin:12px 0 8px}
+#release-map .receipt-grid>div{border:1px solid #e0e7f4;background:#fff;border-radius:9px;padding:12px;font-size:14px;color:#405677}
+#release-map .receipt-grid b{color:#2349bc;font-size:25px}
+#release-map .receipt-grid>div+div b{color:#06796f}
+#release-map .map-receipt small{display:block;color:#485472;margin-top:6px;font-family:monospace}
 #release-map summary{font-weight:700;cursor:pointer}
 #release-map p{margin:7px 0;color:#485472}
 #release-map a{color:#1e49be;text-decoration:underline}

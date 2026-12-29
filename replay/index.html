@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>DynamicBenchmark · Release comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#132744;font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:1080px;margin:auto;padding:0 28px}
+header{display:flex;align-items:center;justify-content:space-between;height:78px}
+strong{font-weight:720;letter-spacing:-.5px;font-size:20px}strong span{color:#2e52c5}
+button,select{background:white;border:1px solid #c7d1df;border-radius:7px;padding:7px 12px;color:#203656;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#3254c9}
+main{padding-top:24px;padding-bottom:54px}article{background:white;border:1px solid #dde3ed;border-radius:16px;padding:28px 32px;margin:24px 0 0}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+small,label,.meta{font-size:13px;color:#4e617b;font-weight:550}
+.tag{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:1.2px;color:#3456bf;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.18;letter-spacing:-1.4px;margin:10px 0}
+h2{font-size:19px;margin:0 0 6px}p{margin:0;color:#435673}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:24px}
+.metric{font-size:40px;line-height:1.4;letter-spacing:-1.6px;font-weight:700;font-variant-numeric:tabular-nums}
+.track{height:13px;background:#edf1f6;border-radius:4px;margin:7px 0 13px}
+.fill{height:100%;background:var(--color);border-radius:4px}
+.score{font:15px ui-monospace,monospace}
+.delta{color:var(--color);font-weight:650;font-size:17px}
+.note{background:#eef4fe;padding:16px 20px;border-radius:9px;margin-top:18px;color:#254782}
+#history{padding-top:18px}.log{border-top:1px solid #e5ebf1;margin-top:12px;padding-top:12px}
+code{font-size:14px;color:#425875;overflow-wrap:anywhere}#events{margin-top:12px;overflow-wrap:anywhere}
+#status{color:#087065}.active{font-weight:700;color:#2046b3}
+@media(max-width:700px){.grid{grid-template-columns:1fr;gap:28px}article{padding:20px}main,header{padding-left:16px;padding-right:16px}main{padding-top:8px}header{height:66px}.metric{font-size:34px}.row{gap:8px}.log{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><strong>Dynamic<span>Benchmark</span></strong><button id="lang">中文</button></header>
+<main>
+<div class="row"><span class="tag" id="tag"></span><small id="status" aria-live="polite"></small></div>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<article>
+<div class="row"><div><label for="version" id="label"></label> &nbsp;<select id="version"></select></div><button id="refresh"></button></div>
+<div id="comparison" aria-live="polite"></div>
+</article>
+<article id="history"><h2 id="historyTitle"></h2><div class="meta" id="hint"></div><div id="list"></div><p id="events" class="meta"></p></article>
+<noscript>Enable JavaScript to view the synthetic release comparison.</noscript>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let data, zh = false;
+const t = (en,cn) => zh ? cn : en;
+const pct = x => Number((100*x).toFixed(1));
+function element(tag, cls, text) {
+  const node = document.createElement(tag);
+  node.className=cls;
+  if (text !== undefined) node.textContent=text;
+  return node;
+}
+function copy() {
+  document.documentElement.lang=zh?'zh-CN':'en';
+  $('lang').textContent=t('中文','English');
+  $('tag').textContent=t('Synthetic data / Offline replay','合成数据 / 离线回放');
+  $('title').textContent=t('What changed between releases?','两个版本之间，什么变了？');
+  $('intro').textContent=t('Compare pass rates on the growing set and the original cases. All outcomes are fixtures. No model was run.','对比扩充后的全量集合和首版固定集合。结果均为预设值，未运行模型。');
+  $('label').textContent=t('Inspect release','查看版本');
+  $('refresh').textContent=t('Reload data','重新读取');
+  $('historyTitle').textContent=t('Release history','版本历史');
+  $('hint').textContent=t('Viewing a release keeps the active pointer unchanged. Hashes identify normalized inputs.','切换视图不会更改当前指针。摘要标识规范化后的输入。');
+}
+function chart(label, color, base, now, hits, total) {
+  const card = element('div','');
+  card.style.setProperty('--color',color);
+  const delta=pct(now[hits]/now[total]-base[hits]/base[total]);
+  const top=element('div','row');
+  top.append(element('span','metric',pct(now[hits]/now[total])+'%'),
+    element('span','delta',(delta>0?'+':'')+delta+t(' pp',' 个百分点')));
+  card.append(element('h2','',label),top);
+  for (const item of base===now?[base]:[base,now]) {
+    const line=element('div','row');
+    line.append(element('span','meta',item.display_label),element('span','score',item[hits]+' / '+item[total]));
+    const track=element('div','track'), fill=element('div','fill');
+    fill.style.width=pct(item[hits]/item[total])+'%';
+    if(item!==now) fill.style.opacity='.44';
+    track.append(fill); card.append(line,track);
+  }
+  return card;
+}
+function render() {
+  const base=data.releases[0], now=data.releases.find(r=>r.month===$('version').value);
+  $('status').textContent=t('Active release ','当前版本 ')+data.active;
+  const grid=element('div','grid');
+  grid.append(chart(t('All cases','全部样本'),'#3054cf',base,now,'passed','cum_active'),
+    chart(t('Fixed panel','固定对照集'),'#067668',base,now,'panel_passed','panel_size'));
+  const extra=now.cum_active-now.panel_size, passed=now.passed-now.panel_passed;
+  const note=now===base?t('The first release defines the fixed panel.','首版定义了固定对照集。'):
+    t(passed+' of '+extra+' added cases passed since baseline. Original cases: '+now.panel_gains+' gains, '+now.panel_losses+' losses.',
+      '首版之后新增 '+extra+' 条，通过 '+passed+' 条。原有样本中 '+now.panel_gains+' 条转为通过，'+now.panel_losses+' 条转为未通过。');
+  $('comparison').replaceChildren(grid,element('p','note',note));
+  $('list').replaceChildren();
+  for (const r of data.releases) {
+    const line=element('div','row log'), hash=element('code','',r.sha256.slice(0,12));
+    hash.title=r.sha256;
+    line.append(element('span',r===now?'active':'',r.display_label),
+      element('span','meta',t(r.input_rows+' rows   ·   '+r.duplicates+' duplicates   ·   '+r.new_active+' new   ·   '+r.cum_active+' total',
+        '输入 '+r.input_rows+' 条 · 重复 '+r.duplicates+' 条 · 新增 '+r.new_active+' 条 · 共 '+r.cum_active+' 条')),hash);
+    $('list').append(line);
+  }
+  $('events').textContent=data.events.map(e=>(e.action==='publish'?t('Publish ','发布 '):t('Select ','切换 '))+e.month).join('  →  ');
+}
+async function reload() {
+  $('refresh').disabled=true;
+  try {
+    const response=await fetch('./overview.json',{cache:'no-store'});
+    if(!response.ok) throw Error();
+    const next=await response.json();
+    if(next.schema!==1 || next.synthetic!==true || !next.releases.some(r=>r.month===next.active)) throw Error();
+    data=next;
+    $('version').replaceChildren(...data.releases.map(r=>new Option(r.display_label,r.month)));
+    $('version').value=data.active;
+    render();
+  } catch {
+    data=null;
+    for(const id of ['version','comparison','list','events']) $(id).replaceChildren();
+    $('status').textContent=t('Snapshot unavailable. Use the local HTTP server and retry.','快照不可用，请通过本地 HTTP 服务重试。');
+  } finally { $('refresh').disabled=false; }
+}
+$('version').onchange=render;
+$('lang').onclick=()=>{ zh=!zh; copy(); if(data) render(); else reload(); };
+$('refresh').onclick=reload;
+copy(); reload();
+</script>
+</body>
+</html>

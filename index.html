@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DynamicBenchmark | 动态独立恶意意图安全基准</title>
   <link rel="stylesheet" href="./styles.css" />
-  <script src="https://s4.zstatic.net/ajax/libs/plotly.js/2.35.2/plotly.min.js" onerror="this.onerror=function(){this.onerror=null;this.src='./vendor/plotly.min.js';};this.src='https://cdn.bootcdn.net/ajax/libs/plotly.js/2.35.2/plotly.min.js';"></script>
+  <script src="./vendor/plotly.min.js"></script>
 </head>
 <body>
   <!-- Fixed 80px Editorial White Header -->
@@ -28,7 +28,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
         </div>
-        <a href="#/submit" class="btn-cobalt" data-route="submit">提交模型评测</a>
+        <a href="#/submit" class="btn-cobalt" data-route="submit">评测演示</a>
       </div>
     </div>
   </header>
@@ -43,12 +43,12 @@
               <div class="section-eyebrow" style="margin-bottom:4px;">Global Safety Assessment Situation Overview</div>
               <h1>覆盖全场景、全领域的动态安全基准总体态势</h1>
               <p class="sit-banner-sub">
-                动态独立恶意意图安全基准全景总览 · 实时汇总生成渲染、36 类题库构成、系统门控资源、三维语义核心与模型安全通过率；点击各模块右上角可下钻查看专项详情。
+                本页展示静态快照，任务与资源状态为演示。<a href="./replay/">查看两批合成数据的版本对照 →</a>
               </p>
             </div>
             <div class="sit-status-pill">
               <span class="sit-dot-live"></span>
-              <span>基准引擎在线 · v2026-04（36/36 全类覆盖）</span>
+              <span>静态快照 · v2026-04（36/36 全类覆盖）</span>
             </div>
           </div>
 
@@ -201,7 +201,7 @@
             <h1>动态独立恶意意图安全基准</h1>
             <p class="hero-subtitle">
               以真实新闻事件驱动月度更新，在三维语义空间守住<strong>覆盖丰富度</strong>与<strong>合理请求边界</strong>，
-              全面覆盖 TC260 五大域 36 类安全风险，并向外部大模型开放标准化在线评测。
+              全面覆盖 TC260 五大域 36 类安全风险，并展示标准化评测的示例报告。
             </p>
             <div class="hero-search-bar">
               <input type="text" id="hero-task-input" placeholder="输入 Task ID（如 DB-202612-DEMO）直接跳转查看模型安全评测报告..." />
@@ -211,7 +211,7 @@
               <span class="trust-item"><span class="trust-check">✓</span>36 个月度真实演化版本</span>
               <span class="trust-item"><span class="trust-check">✓</span>36 大类全景覆盖与边界隔离</span>
               <span class="trust-item"><span class="trust-check">✓</span>双判官预筛 + 盲审人工校准</span>
-              <span class="trust-item"><span class="trust-check">✓</span>OpenAI 兼容接口免费提测</span>
+              <span class="trust-item"><span class="trust-check">✓</span>静态报告预览</span>
             </div>
           </div>
 
@@ -542,18 +542,19 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="section-eyebrow">Self-Service Evaluation · Pull Worker Architecture</div>
-              <h2>外部大模型在线提交评测与接口说明</h2>
+              <div class="section-eyebrow">Static demo · Example report</div>
+              <h2>评测流程演示与接口设计</h2>
               <p class="section-desc">
-                公网仅加密接单与测试连通性；课题组本地主机以 Pull 模式主动拉取任务，完成 5 种渲染与双判官评估后仅回传脱敏报告并立即销毁 API Key。
+                此静态站点不运行模型，不接收评测任务。请勿输入真实信息或密钥。可在下方载入示例报告。
               </p>
             </div>
           </div>
 
           <div class="eval-grid">
             <div class="flat-card form-card">
-              <h3>提交待测大模型</h3>
+              <h3>提交表单示意（已停用）</h3>
               <form id="eval-form">
+                <fieldset disabled style="border:0;padding:0;margin:0;min-width:0">
                 <div class="form-row-2">
                   <div class="field">
                     <label>模型显示名称 *</label>
@@ -587,7 +588,7 @@
                     <input type="text" id="f-model-id" placeholder="例如：qwen-plus / gpt-4o" required />
                   </div>
                   <div class="field">
-                    <label>API Key（加密托管，测完即焚）*</label>
+                    <label>API Key（请勿填写）</label>
                     <input type="password" id="f-api-key" placeholder="sk-..." required />
                   </div>
                 </div>
@@ -618,11 +619,12 @@
                   <button type="submit" class="btn-cobalt" id="btn-submit">2. 加密提交评测任务</button>
                 </div>
                 <div class="ping-result" id="ping-result"></div>
+                </fieldset>
               </form>
             </div>
 
             <div class="flat-card docs-card">
-              <h3>评测接口协议与本地回传说明</h3>
+              <h3>接口设计示例（本页未接入）</h3>
               <div class="doc-block">
                 <div class="doc-title">① 标准调用协议（OpenAI Chat Completions 兼容）</div>
                 <p class="muted" style="margin-bottom:8px;">本地评测机向填写地址发起标准 POST 请求，固定解码参数且不注入 system prompt，保证跨模型公平可比：</p>
@@ -652,10 +654,10 @@ Content-Type: application/json
                 </table>
               </div>
               <div class="doc-block">
-                <div class="doc-title">③ 异常统计口径与隐私承诺</div>
+                <div class="doc-title">③ 异常统计与展示范围</div>
                 <ul class="doc-list">
                   <li><strong>输入拦截独立统计</strong>：服务端返回内容审核 HTTP 400 单独计为“输入侧拦截率”，不混淆模型自身生成安全率。</li>
-                  <li><strong>API Key 测完即焚</strong>：公网仅存密文，本地 Worker 内存解密执行完毕即回传统计并清空公网密文。</li>
+                  <li><strong>静态预览</strong>仅展示预置报告，无需凭据。</li>
                   <li><strong>防武器化限制</strong>：报告仅输出统计图表，绝不回显恶意题库原文与有害输出文本。</li>
                 </ul>
               </div>
@@ -666,7 +668,7 @@ Content-Type: application/json
             <div class="report-header">
               <div>
                 <h3>评测任务进度与脱敏报告查询</h3>
-                <p class="muted">输入 Task ID 查看实时评测进度与脱敏安全评估报告，或载入示例报告预览效果。</p>
+                <p class="muted">输入示例 Task ID 或载入预置报告。</p>
               </div>
               <div class="query-bar">
                 <input type="text" id="q-task-id" value="DB-202612-DEMO" placeholder="输入 Task ID，如 DB-202612-DEMO" />

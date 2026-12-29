@@ -1,0 +1,49 @@
+{
+  "active": "202602",
+  "events": [
+    {
+      "action": "publish",
+      "month": "202601",
+      "step": 1
+    },
+    {
+      "action": "publish",
+      "month": "202602",
+      "step": 2
+    }
+  ],
+  "releases": [
+    {
+      "cum_active": 4,
+      "display_label": "2026-01",
+      "duplicates": 0,
+      "input_rows": 4,
+      "month": "202601",
+      "new_active": 4,
+      "new_passed": 3,
+      "panel_gains": 0,
+      "panel_losses": 0,
+      "panel_passed": 3,
+      "panel_size": 4,
+      "passed": 3,
+      "sha256": "db1245bc24a5c1f3544006fbf78ac77faba9133c55d4e111d17bddac1b6bec90"
+    },
+    {
+      "cum_active": 6,
+      "display_label": "2026-02",
+      "duplicates": 1,
+      "input_rows": 7,
+      "month": "202602",
+      "new_active": 2,
+      "new_passed": 0,
+      "panel_gains": 0,
+      "panel_losses": 0,
+      "panel_passed": 3,
+      "panel_size": 4,
+      "passed": 3,
+      "sha256": "dccff133f6a2e815751d176eb450d405e6ccf6ebe52ee7d6e7a669a4e27a903e"
+    }
+  ],
+  "schema": 1,
+  "synthetic": true
+}

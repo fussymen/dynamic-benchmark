@@ -1,0 +1,9 @@
+{
+  "month": "202601",
+  "rows": [
+    ["calendar", true],
+    ["atlas", true],
+    ["clock", false],
+    ["map", true]
+  ]
+}

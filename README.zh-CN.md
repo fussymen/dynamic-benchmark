@@ -1,12 +1,29 @@
-# DynamicBenchmark · 动态评测版本对照
+# DynamicBenchmark · 动态安全评测
 
-[English](README.md) · [两版结果](replay/overview.json) · [测试源码](replay/test_snapshots.py) · [已有静态站](https://fussymen.github.io/dynamic-benchmark/)
+[原站](https://fussymen.github.io/dynamic-benchmark/) · [完整门户集成预览](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) · [English](README.md)
 
-## [查看交互总览 ↗](https://fussymen.github.io/dynamic-benchmark-atlas/?lang=zh)
+**库里增加的题目，覆盖了多少新的独立意图？** 公开快照从 2024 年 6 月到 7 月净增 2,361 条候选，意图簇净增 119 个。相近表述可能被归为同一簇。累计簇数的变化也会受到筛选规则的影响。
 
-题目变多了，独立意图增加了多少？公开库从 2024 年 6 月到 7 月新增 **2,361 条候选，意图簇净增 119 个**。沿时间轴查看 36 个观测版本，再比较另一组固定意图在五种问法下的结果。GDELT 监测仅展示外部输入量，不修改公开评测。
+## 在原门户中查看变化
 
-[下载矢量图](https://fussymen.github.io/dynamic-benchmark-atlas/overview-zh.svg) · [数据和核验代码](https://github.com/fussymen/dynamic-benchmark-atlas)
+1. 打开[总体态势](https://fussymen.github.io/dynamic-benchmark-atlas/portal/)，原有的三维图、任务和趋势保留在首页。点击右上方的「交互总览图」。
+2. [定位 2024 年 7 月](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202407-zh#/space)，回退一个版本，再前进一版。点选累计趋势上的月份，同步语义空间。选择「本月雷达」可按领域下钻。按 Esc 或「返回原页」保留筛选及输入。
+3. 切换中英文并导出 SVG 或 3840 × 2160 PNG。右栏是独立的 v1.0 固定评测，各问法有效回复数不同，选择历史月份不会改写分数。排行榜、样例、模拟提交和报告查询仍在原页。**仅用虚构占位值，不要填写真实凭据或个人信息。**
+
+![总览图与原站时间轴共享 36 个观测版本](overview/portal.png)
+
+[数据投影](overview/aggregate.mjs)读取与原页相同的公开快照。2026 年 4 月门控池 3,630 项含 30 个额外良性对照，图中候选 3,600 条，其中活跃 1,120 条，累计 803 个意图簇。月份按发布时间回溯，时间轴只列有观测的月份。领域筛选作用于原详情，图中保持全库口径。
+
+[外部事件监测](overview/feed.mjs)仅在总览打开期间每五分钟检查 GDELT，按批内不同事件 ID 聚合。本机浏览器保留最近 96 批统计。输入未经审核，既不更新题库，也不触发推理。来源不可用时可手动重试。
+
+### 本地检查
+
+在完整仓库根目录执行以下命令，使用 Node.js 22+ 与 Python 3。浏览器访问 [127.0.0.1:8080](http://127.0.0.1:8080/)。预览托管路径复用原站的样式、Plotly 和数据，本机使用仓库内的对应文件。
+
+```sh
+node --test tests/overview.test.mjs
+python -m http.server 8080 --bind 127.0.0.1
+```
 
 ## 独立的工程演示
 

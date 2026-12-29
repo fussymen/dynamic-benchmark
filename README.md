@@ -1,12 +1,29 @@
 # DynamicBenchmark
 
-[中文说明](README.zh-CN.md) · [Versioned results](replay/overview.json) · [Tests](replay/test_snapshots.py) · [Existing static site](https://fussymen.github.io/dynamic-benchmark/)
+[Original portal](https://fussymen.github.io/dynamic-benchmark/) · [Full portal preview](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) · [中文说明](README.zh-CN.md)
 
-## [Explore the release atlas ↗](https://fussymen.github.io/dynamic-benchmark-atlas/?lang=en)
+**How much new intent coverage comes from a larger library?** The public history shows 2,361 more candidates and a net gain of 119 intent clusters from June to July 2024. Similar questions can share a cluster. Changes to selection rules can also affect the count.
 
-How much does a larger library add to intent coverage? In the public history, June to July 2024 adds **2,361 candidates and 119 estimated clusters**. Follow the change over 36 observed months, then compare five question forms on a separate fixed set. The GDELT monitor tracks external input only. It does not change the historical results.
+## Follow one change through the portal
 
-[Download the overview](https://fussymen.github.io/dynamic-benchmark-atlas/overview-en.svg) · [Data and validation](https://github.com/fussymen/dynamic-benchmark-atlas)
+1. The [portal preview](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) opens on the original dashboard with its 3D chart, tasks and trends. Open **交互总览图** in the header.
+2. [Start in July 2024](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202407-en#/space), step back one edition and forward again. Selecting a trend point also updates the semantic timeline. Drill into Monthly radar to follow the same month across domains. Esc or Return preserves filters and inputs.
+3. Export the current view as SVG or a 3840 × 2160 PNG in either language. The right panel uses a separate, fixed v1.0 evaluation with different response counts per question form. Historical month selection leaves those rates unchanged.
+
+![The integrated overview shares 36 observed editions with the portal timeline](overview/portal.png)
+
+The [projection](overview/aggregate.mjs) reads the portal snapshot. The April 2026 pool of 3,630 includes 30 extra benign controls. The figure counts 3,600 candidates, 1,120 active items and 803 intent clusters. The timeline reconstructs publication history and omits months without observations. Filters remain local to detail views. The submission form and reports are browser simulations. **Use fictitious values only. Never enter credentials or personal information.**
+
+The separate [input monitor](overview/feed.mjs) checks GDELT every five minutes while the overview is open. It counts distinct event IDs per batch and keeps up to 96 aggregate batches in the current browser. Unreviewed events never change the benchmark or run inference. Retry manually after a feed outage.
+
+### Run the portal
+
+From a full checkout with Node.js 22+ and Python 3, run the following commands and visit [127.0.0.1:8080](http://127.0.0.1:8080/). The hosted preview reuses the original site's stylesheet, Plotly and bundle. Local runs use the corresponding files in this repository.
+
+```sh
+node --test tests/overview.test.mjs
+python -m http.server 8080 --bind 127.0.0.1
+```
 
 ## Try the separate engineering exercise
 

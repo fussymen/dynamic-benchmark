@@ -245,6 +245,11 @@ function receiptView() {
   const link=add('a',t('下载聚合 JSON','Download aggregate JSON'));
   link.href=href;
   link.download='gdelt-'+data.batch+'.json';
+  add('span',t(' · 数据来源 ',' · Source '));
+  const credit=add('a','The GDELT Project');
+  credit.href='https://www.gdeltproject.org/';
+  credit.target='_blank';
+  credit.rel='noopener noreferrer';
   add('small','SHA-256 · '+id);
 }
 

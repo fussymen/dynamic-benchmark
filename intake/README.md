@@ -4,7 +4,7 @@ The receiver runs independently of the six-page portal. It makes outbound HTTPS 
 
 ## What is measured
 
-* [GDELT Project](https://www.gdeltproject.org/about.html) publishes a [quarter-hour index](https://data.gdeltproject.org/gdeltv2/lastupdate.txt). Files are read only from that HTTPS origin. A batch label can lead the wall clock. Source modification, label and first receipt are separate UTC timestamps.
+* [The GDELT Project](https://www.gdeltproject.org/) publishes a [quarter-hour index](https://data.gdeltproject.org/gdeltv2/lastupdate.txt). Keep the project credit and link when sharing the aggregates. Files are read only from that HTTPS origin. A batch label can lead the wall clock. Source modification, label and first receipt are separate UTC timestamps.
 * [Events 2.0](https://data.gdeltproject.org/documentation/GDELT-Event_Codebook-V2.0.pdf) counts distinct GLOBALEVENTID values within each 61-field export. DATEADDED must match the batch. This is the same counting unit as the existing browser monitor.
 * [GKG 2.1](https://data.gdeltproject.org/documentation/GDELT-Global_Knowledge_Graph_Codebook-V2.1.pdf) checks the record ID prefix, clock and 27 fields. It counts exact web document identifiers in collection 1 with an HTTP(S) prefix. Other rows are counted separately. No article requests, article text, person names, links or locations are stored. Different URLs can describe one story.
 * The two counts overlap conceptually. Never add them or treat them as intents, coverage gains or scores. Neither file is a DOC article search or a reproduction of a research corpus. The official data access terms do not grant rights to redistribute the publishers' articles.

@@ -6,14 +6,21 @@ function shape(v, names) {
   check(Object.keys(v).sort().join(' ') === names);
 }
 
-export function validate(doc) {
-  shape(doc, 'batch events gkg schema');
-  check(doc.schema === 1 && typeof doc.batch === 'string' && /^\d{14}$/.test(doc.batch));
-  const ts = Date.parse(doc.batch.replace(/(....)(..)(..)(..)(..)(..)/, '$1-$2-$3T$4:$5:$6Z'))/1000;
+export function batchTime(batch) {
+  check(typeof batch === 'string' && /^\d{14}$/.test(batch));
+  const ts = Date.parse(batch.replace(/(....)(..)(..)(..)(..)(..)/, '$1-$2-$3T$4:$5:$6Z'))/1000;
   check(ts >= 1424304000 && !(ts % 900) &&
-    new Date(ts*1000).toISOString().replace(/\D/g,'').slice(0,14) === doc.batch);
+    new Date(ts*1000).toISOString().replace(/\D/g,'').slice(0,14) === batch);
+  return ts;
+}
+
+export function validateSlot(doc, allowGaps=false) {
+  shape(doc, 'batch events gkg schema');
+  check(doc.schema === 1);
+  const ts = batchTime(doc.batch);
   for (const kind of ['events','gkg']) {
     const row = doc[kind];
+    if (allowGaps && row === null) continue;
     shape(row, 'distinct modified received rows sha256 skipped');
     const {rows, distinct, modified, received, sha256, skipped} = row;
     check([rows,distinct,modified,received,skipped].every(Number.isSafeInteger));
@@ -24,6 +31,8 @@ export function validate(doc) {
   }
   return doc;
 }
+
+export const validate = doc => validateSlot(doc);
 
 export function pointers(ids) {
   check(Array.isArray(ids) && ids.length >= 1 && ids.length <= 8 && ids.every(digest));

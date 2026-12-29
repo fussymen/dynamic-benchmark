@@ -18,7 +18,7 @@ document.body.append(dialog);
 const $=s=>dialog.querySelector(s);
 let board, dataset, active=0, en=false, loaded=false, timer, pending, error=false, ledger=[], lastCheck;
 let previousFocus, focusY=0, sequence=0, resumeMonth, attempts=0;
-let snapshot, receiptFailed=false, loadingReceipt=false;
+let snapshot, receiptFailed=false, loadingReceipt=false, quality;
 const t=(zh,english)=>en?english:zh;
 const toast=msg=>{ $('[data-toast]').textContent=msg; };
 const urlParams=()=>new URL(location.href).searchParams;
@@ -207,6 +207,63 @@ function closeMap(target) {
 }
 
 function clock(ms){return new Date(ms).toISOString().slice(0,19).replace('T',' ')}
+function qualityView(add,panel){
+  if(!quality){
+    add('p',t('本批没有可配对核验的质量报告，保留单批读数。','No verified quality report for this selection. Showing the single receipt.')).className='issue';
+    return;
+  }
+  const {report,pairs,gaps,delta,extra}=quality;
+  const section=add('div','',panel);
+  section.className='intake-quality';
+  const when=key=>clock(Date.UTC(+key.slice(0,4),+key.slice(4,6)-1,+key.slice(6,8),
+    +key.slice(8,10),+key.slice(10,12))).slice(5,16);
+  const stale=Date.now()/1000-report.asOf>2700;
+  add('strong',t('连续时段核对','Interval checks')+' · '+pairs.length+' / '+report.slots.length+
+    t(' 个时段两表齐全',' complete pairs'),section);
+  const label=add('span',t('快照生成 ','Exported ')+clock(report.asOf*1000)+' UTC'+
+    (stale?t(' · 已超过 45 分钟',' · over 45 min old'):''),section);
+  label.className='batch-id'+(stale?' issue':'');
+  if(report.asOf-Math.min(quality.latest.events.modified,quality.latest.gkg.modified)>2700){
+    add('p',t('生成报告时，所选源文件已有超过 45 分钟未更新。','At export, at least one selected source file was over 45 minutes old.'),section).className='issue';
+  }
+  const signed=v=>(v>0?'+':'')+board.fmt(v);
+  const diff=delta?t('所选批比前一刻钟','Selected vs prior quarter-hour')+
+    ' · Events '+signed(delta.events)+' · GKG '+signed(delta.gkg)
+    :t('缺少紧邻的完整前批，无法计算变化。','No adjacent complete predecessor. Delta unavailable.');
+  add('p',diff,section);
+  if(gaps.events||gaps.gkg){
+    add('p',t('缺失或未通过核验的时段','Missing or unverified intervals')+
+      ' · Events '+gaps.events+' · GKG '+gaps.gkg+t('。缺值不作零处理。',' · Never counted as zero.'),section).className='issue';
+  }
+  const details=add('details','',section);
+  add('summary',t('逐批核对与抽样规则','Batch details and sampling rule'),details);
+  const wrap=add('div','',details);
+  wrap.className='map-table';
+  const table=add('table','',wrap);
+  const head=table.createTHead().insertRow();
+  for(const name of [t('批号 UTC','Batch UTC'),'Events','GKG',t('GKG 未纳入','GKG excluded')])
+    add('th',name,head).scope='col';
+  const body=table.createTBody();
+  for(const slot of [...report.slots].reverse()){
+    const tr=body.insertRow();
+    add('th',when(slot.batch),tr).scope='row';
+    for(const key of ['events','gkg']){
+      const r=slot[key];
+      add('td',r?board.fmt(r.distinct)+' / '+board.fmt(r.rows):t('缺失','Missing'),tr);
+    }
+    add('td',slot.gkg?board.fmt(slot.gkg.skipped):'—',tr);
+  }
+  add('p',t('每格为批内不同标识 / 文件行数。窗口最多 8 个连续时段，两表分别统计，缺失可能来自源延迟或核验未通过。去掉未纳入行后，批内重复行合计',
+    'Each cell shows distinct identifiers / file rows. Up to eight consecutive intervals. Source delays or validation issues can leave gaps. Repeated rows within files after exclusions')+
+    ' · Events '+extra.events+' · GKG '+extra.gkg,details);
+  add('p',t('每份 GKG 只从 EDUCATION 主题的网页标识中按摘要顺序取最多 8 个供私下复核。跨批重复不再写入，实际新增可能更少。这个上限不能代表主题占比、意图数或得分。未使用 DOC 检索。',
+    'At most eight EDUCATION web identifiers per GKG file are selected by hash for private review. Cross-batch repeats are not added again. This cap measures neither prevalence, intents nor scores. No DOC search.'),details);
+  const link=add('a',t('下载质量报告 JSON','Download quality report JSON'),details);
+  link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(report)+'\n');
+  link.download='gdelt-quality-'+report.asOf+'.json';
+  add('small','SHA-256 · '+quality.sha256,details);
+}
+
 function receiptView() {
   const panel=$('.map-receipt');
   panel.replaceChildren();
@@ -251,6 +308,7 @@ function receiptView() {
   credit.target='_blank';
   credit.rel='noopener noreferrer';
   add('small','SHA-256 · '+id);
+  qualityView(add,panel);
 }
 
 async function readReceipt(){
@@ -260,6 +318,13 @@ async function readReceipt(){
     const {loadReceipt}=await import('./receipt.mjs');
     snapshot=await loadReceipt();
     receiptFailed=false;
+    quality=undefined;
+    if(!snapshot.fallback) {
+      try {
+        const {loadWindow}=await import('./window.mjs');
+        quality=await loadWindow(snapshot.id);
+      } catch { /* A bad or stale report cannot change the selected receipt. */ }
+    }
   }catch{receiptFailed=true}
   finally{loadingReceipt=false;receiptView()}
 }

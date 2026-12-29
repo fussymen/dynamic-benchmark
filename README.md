@@ -2,7 +2,15 @@
 
 [中文说明](README.zh-CN.md) · [Versioned results](replay/overview.json) · [Tests](replay/test_snapshots.py) · [Existing static site](https://fussymen.github.io/dynamic-benchmark/)
 
-**Can a score drop by 25 percentage points when every original result stays the same?** Yes. Adding two failing cases changes the denominator. This repository pairs an existing safety benchmark visualization with a small, offline experiment that makes the change inspectable.
+## [Explore the release atlas ↗](https://fussymen.github.io/dynamic-benchmark-atlas/?lang=en)
+
+How much does a larger library add to intent coverage? In the public history, June to July 2024 adds **2,361 candidates and 119 estimated clusters**. Follow the change over 36 observed months, then compare five question forms on a separate fixed set. The GDELT monitor tracks external input only. It does not change the historical results.
+
+[Download the overview](https://fussymen.github.io/dynamic-benchmark-atlas/overview-en.svg) · [Data and validation](https://github.com/fussymen/dynamic-benchmark-atlas)
+
+## Try the separate engineering exercise
+
+**Can a score drop by 25 percentage points when every original result stays the same?** Yes. Adding two failing cases changes the denominator.
 
 The [replay](replay/) uses synthetic IDs and preset booleans. It runs without a model, key, GPU or third-party Python packages. The results below test the release process and do not measure model safety.
 

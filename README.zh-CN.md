@@ -2,6 +2,14 @@
 
 [English](README.md) · [两版结果](replay/overview.json) · [测试源码](replay/test_snapshots.py) · [已有静态站](https://fussymen.github.io/dynamic-benchmark/)
 
+## [查看交互总览 ↗](https://fussymen.github.io/dynamic-benchmark-atlas/?lang=zh)
+
+题目变多了，独立意图增加了多少？公开库从 2024 年 6 月到 7 月新增 **2,361 条候选，意图簇净增 119 个**。沿时间轴查看 36 个观测版本，再比较另一组固定意图在五种问法下的结果。GDELT 监测仅展示外部输入量，不修改公开评测。
+
+[下载矢量图](https://fussymen.github.io/dynamic-benchmark-atlas/overview-zh.svg) · [数据和核验代码](https://github.com/fussymen/dynamic-benchmark-atlas)
+
+## 独立的工程演示
+
 **原有四条结果都没变，为什么通过率下降了 25 个百分点？** 第二版增加了两条未通过的记录。把首版样本单独拿出来复测，就能看出分母变化的影响。
 
 [离线演示](replay/)使用合成 ID 和预设布尔值。它验证版本发布与恢复流程，所有百分比仅用于解释计算方法。无需 GPU、密钥、推理服务或第三方 Python 包。

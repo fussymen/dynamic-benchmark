@@ -29,9 +29,30 @@ The oneshot normally returns to inactive. A successful exit can still contain de
 
 Only a successful transaction adds a batch, its private review references and removes its job. Index and file failures use persisted retries from five minutes to six hours. HTTP 429 blocks requests to the source for at least one hour and honors longer Retry-After values up to 30 days. A changed known index entry marks a conflict and excludes that pair from export. An already selected public receipt requires a separate manual withdrawal. The system is single-writer. Use `repeat` only for diagnostics with the timer idle. SQLite uses at most 131072 pages with a 2 GiB free-space guard. Logs are capped at four 256 KiB files. Stop and archive before the cap. Units bound memory to 256 MiB and CPU to half of one core.
 
-## Publish or roll back one aggregate
+## Review a consecutive window
 
-The only export is `receipt`, which selects the latest complete, conflict-free pair for this schema. Run it as the service user in the state directory. Compare the compact JSON line and its SHA-256 **including the final LF** through your authorized management channel. Only copy the JSON line to an operator-controlled location outside Git, with no BOM or additional output. Never copy logs, databases or accounts into a web repository.
+Use a read-only SQLite snapshot for routine updates. The existing receiver and its timer are unchanged. This separate operator tool has no scheduler and performs no network access. Run it from a reviewed checkout as a user with read access to the ledger. Use the authorized management channel and private output paths, outside the repository.
+
+```sh
+python3 -I -B intake/window.py /path/to/ledger.sqlite > /private/path/window.json
+```
+
+The digest goes to stderr. Preserve the single compact UTF-8 line and its final LF. The report includes only the public source credit, schema and receiver policy, first known label, export time and at most eight consecutive UTC quarter-hours. Its end is the greater of the last planned label and the current quarter-hour floor. A label can lead receipt. A null slot can mean a missing, delayed or quarantined source. A correct count of zero skipped rows is distinct from a missing value. No queues, diagnostic text or document fingerprints are exported.
+
+On the operator machine, use the first command to inspect a candidate with no writes. Check the independent digest from the management channel, the time range, gaps and the actual JSON. Retain [The GDELT Project](https://www.gdeltproject.org/) credit. The second command is for an explicitly reviewed aggregate only.
+
+```sh
+node intake/review.mjs /private/path/window.json
+node intake/review.mjs /private/path/window.json --approve EXPECTED_SHA256
+```
+
+The command prepares local files only. It rejects malformed inputs, unknown policy versions, changed overlapping rows, time regression, an export more than 45 minutes old, or a window without a complete pair. Missing intervals remain visible. The newest complete pair becomes the display selection, even if the latest slot is incomplete. Differences require the immediately preceding pair. A larger gap outside this window is not covered. Keep only one writer in a clean checkout and review the entire receipts diff, including quality.json and index.json, in one commit. Run the tests below before publishing. Revert that complete diff together to restore a previous selection and report. The browser suppresses a mismatched report and preserves the verified single receipt. No release automation can authenticate a publisher who controls both the trusted digest and the code.
+
+The fixed v1.0 panel checks primary suite, unique model IDs, question-form order and exact response counts. It is independent of the input window. A new experimental version requires a separate review of these assumptions.
+
+## Legacy single-receipt deployments
+
+The older `receipt` command selects the latest complete, conflict-free pair for this schema. This path does not update the quality window. Use it only for an earlier single-receipt deployment. Run it as the service user in the state directory. Compare the compact JSON line and its SHA-256 **including the final LF** through your authorized management channel. Only copy the JSON line to an operator-controlled location outside Git, with no BOM or additional output. Never copy logs, databases or accounts into a web repository.
 
 On the operator machine with Node.js 22+, review the count and timestamp fields and use a clean branch. Replace the two command arguments with the local file and independently checked hex digest.
 

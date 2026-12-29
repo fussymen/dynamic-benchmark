@@ -39,6 +39,18 @@ body:has(#release-map[open]){overflow:hidden}
 #release-map .receipt-grid b{color:#2349bc;font-size:25px}
 #release-map .receipt-grid>div+div b{color:#06796f}
 #release-map .map-receipt small{display:block;color:#485472;margin-top:6px;font-family:monospace}
+#release-map .intake-quality{margin-top:14px;padding-top:12px;border-top:1px solid #c7d6ef}
+#release-map .intake-quality summary{color:#2448b0}
+#release-map .intake-quality .map-table{margin-top:10px}
+#release-map .intake-quality tbody th{position:static;background:transparent}
+#release-map .intake-quality .batch-id.issue{color:#a23b18}
+@media(max-width:680px){#release-map .map-receipt .batch-id{margin:3px 0;display:block}}
+@media(max-width:520px){
+  #release-map .intake-quality table{table-layout:fixed}
+  #release-map .intake-quality :is(th,td){white-space:normal;overflow-wrap:anywhere;
+    font-size:12px;line-height:1.35;padding:7px 3px 7px 0}
+  #release-map .intake-quality :is(th,td):last-child{text-align:right}
+}
 #release-map summary{font-weight:700;cursor:pointer}
 #release-map p{margin:7px 0;color:#485472}
 #release-map a{color:#1e49be;text-decoration:underline}

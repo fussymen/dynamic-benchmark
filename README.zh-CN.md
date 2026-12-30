@@ -4,6 +4,26 @@
 
 **库里增加的题目，覆盖了多少新的独立意图？** 公开快照从 2024 年 6 月到 7 月净增 2,361 条候选，意图簇净增 119 个。相近表述可能被归为同一簇。累计簇数的变化也会受到筛选规则的影响。
 
+## 在本机核验集成候选
+
+[学术主页](research/index.html) · [实验浏览](research/experiments.html) · [离线联调说明](integration/README.md) · [回归检查](reproduce/CHECKS.md)
+
+在完整仓库根目录用 Python 3.12、SQLite 和 Node.js 22+ 运行。第一条命令用无害合成图书馆样例，依次核对独立模拟复核、登记与回滚、回环评测续跑、统计导出和网页解析。无需访问真实来源、模型或发布服务。
+
+```sh
+python -B -m reproduce integration
+python -B -m reproduce check
+```
+
+要在浏览器中查看，执行 `python -B -m integration.preview` 并打开它打印的本机网址。从实验浏览进入学术主页可查看观测月对比。页首现网链接与本地候选版本可能不同。
+
+| 要查的问题 | 对应说明 |
+| --- | --- |
+| 当时有哪些来源，哪些候选可进入复核 | [输入窗口](intake/README.md) · [DOC 归档和筛选](selection/README.md) |
+| 谁决定哪些条目进入版本，怎样回滚 | [登记与版本追溯](registry/README.md) |
+| 哪些回复有判定，哪些可配对 | [评测](evaluation/README.md) · [统计](statistics_report/README.md) |
+| 如何核验下载或重跑原有小示例 | [研究视图](research/README.md) · [原演练和容器](reproduce/README.md) |
+
 ## 在原门户中查看变化
 
 展开「逐批核对与抽样规则」可查看连续时段、前一刻钟变化和缺失记录，下载带来源的质量报告。变化只针对相邻两批的标识数。GKG 每批最多 8 个指纹供私下复核，不代表 8 道试题。静态汇总经人工审核更新，生成时间不代表后台当前健康状态。

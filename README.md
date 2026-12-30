@@ -4,6 +4,26 @@
 
 **How much new intent coverage comes from a larger library?** The public history shows 2,361 more candidates and a net gain of 119 intent clusters from June to July 2024. Similar questions can share a cluster. Changes to selection rules can also affect the count.
 
+## Verify the integrated candidate locally
+
+[Research page](research/index.html) · [Experiment explorer](research/experiments.html) · [Offline walkthrough](integration/README.md) · [Regression suites](reproduce/CHECKS.md)
+
+Run these from a full checkout with Python 3.12, SQLite and Node.js 22+. The first command takes a synthetic library through separate simulated reviews, rollback, interrupted loopback evaluation and the same aggregate reader used in the browser. It does not query a live source, run a model or publish a result.
+
+```sh
+python -B -m reproduce integration
+python -B -m reproduce check
+```
+
+For an interactive tour run `python -B -m integration.preview` and open the printed loopback address. Use the research link for the monthly comparison. These local additions may differ from the hosted preview above.
+
+| Question | Guide |
+| --- | --- |
+| What inputs were available and how were candidates screened? | [Input windows](intake/README.md) · [DOC archive and selection](selection/README.md) |
+| Which changes had separate approval? | [Inventory and rollback](registry/README.md) |
+| Which responses can be scored or paired? | [Evaluation](evaluation/README.md) · [Statistics](statistics_report/README.md) |
+| How can I verify an export or rerun a smaller demo? | [Research views](research/README.md) · [Original exercises and container](reproduce/README.md) |
+
 ## Follow one change through the portal
 
 [Receiver snapshot](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202604-en&intake=1#/overview) · [Collection, validation and rollback](intake/README.md). A private scheduled receiver checks GDELT Events and GKG even when the browser is closed. The portal shows a manually selected, verifiable pair of **input counts**. This snapshot does not measure service health, independent intents or new evaluation outcomes.

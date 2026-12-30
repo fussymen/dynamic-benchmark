@@ -22,9 +22,11 @@ The browser checks the SHA-256 of the [public JSON at 8a35825](https://github.co
 
 ## Offline handoff · 离线对接
 
-**Public cross-check.** The local viewer also recognizes only the exact [public db.summary/1 file](https://github.com/fussymen/dynamic-benchmark/blob/112c6e4d62e65113eabb368c128866ff7713cf43/statistics_report/examples/public-v1.json) for this [schema](https://github.com/fussymen/dynamic-benchmark/blob/112c6e4d62e65113eabb368c128866ff7713cf43/statistics_report/summary.schema.json). Preserve the original bytes including LF. Set `DB_PUBLIC_SUMMARY` to that file for the optional cross-check in `node --test tests/showcase.academic.test.mjs` and the browser test. No external module is imported.
+**Public cross-check.** Only the exact [public db.summary/1 file](../statistics_report/examples/public-v1.json) can display a public match. Preserve the original bytes including LF. The academic suite reads this reference by default. CI sets `DB_PUBLIC_SUMMARY` explicitly for both the academic checks and the browser suite.
 
-The byte pin covers the entire reference JSON. Its separate `source_digest` identifies only the canonical `leaderboard.primary` object (UTF-8, sorted keys, compact Python JSON). `run_id=primary` identifies the published panel, not a known execution ID. The viewer rechecks counts, missingness, rates and metadata. It requires null pairs. It rejects alternative reports, including private runs. Web Crypto requires HTTPS or localhost.
+The byte pin covers the entire reference JSON. Its separate `source_digest` identifies only the canonical `leaderboard.primary` object (UTF-8, sorted keys, compact Python JSON). `run_id=primary` identifies the published panel. The viewer rechecks counts, missingness, rates and metadata. Public pairs must be null. Web Crypto requires HTTPS or localhost.
+
+**Other local statistics.** [The synthetic exercise](../integration/README.md) creates an unverified aggregate using the [statistics schema](../statistics_report/summary.schema.json). Exact-answer mismatches, reviewed positives and original historical rates retain their own labels. The reader checks allowed fields, counts, aliases and pair consistency but cannot authenticate a source or reproduce a test from aggregate data. No file updates the public view. Never select a private run directory or item-level data.
 
 全表计划 4,305 次，有效回复 4,181 条。缺失 124 条与模型 `meta.blocked` 合计 119 相差 5，原因未知。Jailbreak A 缺 100 条，备注明确 98 条被拦截。News A 备注明确 1 条。其余备注缺失用 null，不按零补齐。不能把模型总数拆到各格，也不能用差额推测具体原因。
 
@@ -49,7 +51,7 @@ python -m http.server 8080 --bind 127.0.0.1
 Browser regression uses local Chrome and optional test dependencies only. From a clean checkout, install them in a parent directory or an isolated checkout. No runtime packages are required. Atlas needs a sibling checkout of the original portal with the pinned bundle, CSS and Plotly. Set `DB_PORTAL_SOURCE` to that checkout’s absolute `data/static_bundle.json` path before tests in Atlas. For manual Atlas preview serve both repos under their repository names from a dedicated local root.
 
 ```sh
-npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.57.0 axe-core@4.11.0
+npm ci --prefix tests --ignore-scripts --no-audit --no-fund
 node tests/showcase.browser.mjs
 ```
 

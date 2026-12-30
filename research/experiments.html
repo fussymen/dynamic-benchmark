@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./lab.css">
+  <title>实验浏览 · DynamicBenchmark</title>
+</head>
+<body data-bundle="../data/static_bundle.json">
+  <a class="skip" href="#main">跳至实验 / Skip to experiments</a>
+  <header></header>
+  <main id="main" tabindex="-1">
+    <p id="loading" role="status">正在核验公开快照… Checking the public snapshot…</p>
+    <noscript>请启用 JavaScript。 Enable JavaScript to use the explorer.</noscript>
+    <div id="view"></div>
+    <details id="local" hidden>
+      <summary></summary>
+      <p id="local-help"></p>
+      <a href="./example.json" download></a>
+      <label><span></span> <input type="file" accept=".json,application/json" aria-describedby="local-help"></label>
+      <div id="preview" role="status"></div>
+    </details>
+  </main>
+  <footer></footer>
+  <script type="module" src="./experiments.mjs"></script>
+</body>
+</html>

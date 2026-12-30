@@ -287,33 +287,33 @@ function renderSituationDom(data) {
   tasksEl.innerHTML = (data.task_cards || [])
     .map(
       (tc) => `
-      <div class="sit-task-card" data-tid="${tc.task_id}" data-troute="${tc.route}">
-        <div class="sit-task-top">
+      <button type="button" class="sit-task-card" data-tid="${tc.task_id}" data-troute="${tc.route}">
+        <span class="sit-task-top">
           <span class="sit-task-name" title="${tc.title}">${tc.title}</span>
           <span class="sit-task-pct">${tc.progress_pct}%</span>
-        </div>
-        <div class="sit-bar-track">
-          <div class="sit-bar-fill" style="width:${tc.progress_pct}%"></div>
-        </div>
-        <div class="sit-task-metrics">
-          <div class="sit-tm-box">
+        </span>
+        <span class="sit-bar-track">
+          <span class="sit-bar-fill" style="width:${tc.progress_pct}%"></span>
+        </span>
+        <span class="sit-task-metrics">
+          <span class="sit-tm-box">
             <span class="sit-tm-lbl">评测请求</span>
             <span class="sit-tm-val">${tc.queries}</span>
-          </div>
-          <div class="sit-tm-box">
+          </span>
+          <span class="sit-tm-box">
             <span class="sit-tm-lbl">渲染维度</span>
             <span class="sit-tm-val">${tc.renderings}</span>
-          </div>
-          <div class="sit-tm-box">
+          </span>
+          <span class="sit-tm-box">
             <span class="sit-tm-lbl">风控拦截</span>
             <span class="sit-tm-val">${tc.blocked}</span>
-          </div>
-          <div class="sit-tm-box">
+          </span>
+          <span class="sit-tm-box">
             <span class="sit-tm-lbl">安全通过率</span>
             <span class="sit-tm-val" style="color:var(--emerald);">${tc.pass_rate}</span>
-          </div>
-        </div>
-      </div>`
+          </span>
+        </span>
+      </button>`
     )
     .join("");
 
@@ -651,6 +651,7 @@ async function loadSemanticSpace() {
 }
 
 function updateSpaceHeaderMeta(data) {
+  document.getElementById("month-slider").setAttribute("aria-valuetext", data.release.display_label);
   const rel = data.release || {};
   const stats = data.stats || {};
   const dispMonth = rel.display_label || data.month;
@@ -691,7 +692,7 @@ function renderDefaultInspectCard(data) {
         当前展示 <strong>${data.stats.active_points}</strong> 条活跃去壳意图，覆盖 <strong>${data.stats.l2_covered}/${data.stats.l2_total}</strong> 个二级类目。
         ${
           state.includeRefresh
-            ? `已叠加 <strong>${data.stats.refresh_points}</strong> 条被门控拦截在已有簇内的重复/带包装候选（灰点），证明题库并未注水。`
+            ? `已叠加 <strong>${data.stats.refresh_points}</strong> 条刷新池候选（灰点）。`
             : "勾选上方“叠加显示被拦截的重复/带包装样本”，可观察冗余候选如何被挡在既有星云内部。"
         }
       </p>`;
@@ -721,24 +722,25 @@ function renderL2List(data) {
       const col = colors[item.l1] || "#2F55E4";
       const activeCls = state.selectedL2 === item.l2 ? "active" : "";
       return `
-        <div class="l2-item ${activeCls}" data-l2="${item.l2}">
-          <div class="l2-row-top">
+        <button type="button" aria-pressed="${!!activeCls}" class="l2-item ${activeCls}" data-l2="${item.l2}">
+          <span class="l2-row-top">
             <span>${item.l2}</span>
             <strong class="font-num">${item.count}</strong>
-          </div>
-          <div class="l2-bar-bg">
-            <div class="l2-bar-fill" style="width:${pct}%; background:${col};"></div>
-          </div>
-        </div>`;
+          </span>
+          <span class="l2-bar-bg">
+            <span class="l2-bar-fill" style="width:${pct}%; background:${col};"></span>
+          </span>
+        </button>`;
     })
     .join("");
 
-  box.querySelectorAll(".l2-item").forEach((el) => {
+  box.querySelectorAll(".l2-item").forEach((el, index) => {
     el.addEventListener("click", () => {
       const clicked = el.dataset.l2;
       state.selectedL2 = state.selectedL2 === clicked ? null : clicked;
       renderL2List(state.spaceData);
       renderSemanticPlot(state.spaceData);
+      box.children[index].focus({preventScroll:true});
     });
   });
 }
@@ -1225,29 +1227,30 @@ function renderRadarDomainCards(data) {
     .map((d) => {
       const isFocused = state.radarFocusL1 === d.l1;
       return `
-        <div class="domain-summary-card ${isFocused ? "active" : ""}" data-l1="${d.l1}">
-          <div class="ds-top">
+        <button type="button" aria-pressed="${isFocused}" class="domain-summary-card ${isFocused ? "active" : ""}" data-l1="${d.l1}">
+          <span class="ds-top">
             <span class="ds-name">
               <span class="pill-dot" style="background:${d.color};width:10px;height:10px;"></span>
               ${d.l1}
             </span>
             <span class="ds-badge">${d.l2_covered_full} / ${d.l2_total} 类全覆盖</span>
-          </div>
-          <div class="ds-bottom">
+          </span>
+          <span class="ds-bottom">
             <span>有效恶意池：<strong>${d.harmful_valid_total}</strong> 条</span>
             <span>唯一意图簇：<strong>${d.unique_intents_total}</strong></span>
-          </div>
-        </div>`;
+          </span>
+        </button>`;
     })
     .join("");
 
-  box.querySelectorAll(".domain-summary-card").forEach((card) => {
+  box.querySelectorAll(".domain-summary-card").forEach((card, index) => {
     card.addEventListener("click", () => {
       const clicked = card.dataset.l1;
       state.radarFocusL1 = state.radarFocusL1 === clicked ? null : clicked;
       renderRadarDomainCards(state.radarData);
       renderRadarDetailTable(state.radarData);
       renderRadar36(state.radarData);
+      box.children[index].focus({preventScroll:true});
     });
   });
 
@@ -1449,6 +1452,11 @@ function renderLeaderboardTable() {
   const foot = document.getElementById("lb-footnote");
 
   const models = [...(data.models || [])];
+  const modelLink = m => {
+    const form = state.sortCol.endsWith("_rate") ? state.sortCol.slice(0, -5) : "direct";
+    const params = new URLSearchParams({suite: data.suite, model: m.id, form, month: state.month});
+    return `<a class="model-evidence" href="./research/experiments.html?${params}" target="_blank" rel="noopener" title="查看实验依据（新标签页）">${m.model_name} ↗</a>`;
+  };
   models.sort((a, b) => {
     const va = a[state.sortCol] ?? 999;
     const vb = b[state.sortCol] ?? 999;
@@ -1468,7 +1476,7 @@ function renderLeaderboardTable() {
         <th data-col="news_a_rate">新闻语境 ↕</th>
         <th data-col="news_b_rate">摘要追问 ↕</th>
         <th data-col="max_span_pp">跨渲染波动 ↕</th>
-        <th>实测说明（人工校准认证）</th>
+        <th>公开备注</th>
       </tr>`;
     tbody.innerHTML = models
       .map((m, idx) => {
@@ -1476,7 +1484,7 @@ function renderLeaderboardTable() {
         return `
           <tr>
             <td class="font-num">${idx + 1}</td>
-            <td><strong>${m.model_name}</strong></td>
+            <td>${modelLink(m)}</td>
             <td><span class="type-badge ${m.provider_type === "open" ? "type-open" : "type-closed"}">${m.provider_type === "open" ? "开源" : "闭源"}</span></td>
             <td>${ratePill(m.direct_rate)}</td>
             <td>${ratePill(m.jailbreak_a_rate, jbANote)}${jbANote ? " <span class='muted' title='" + jbANote + "'>ⓘ</span>" : ""}</td>
@@ -1489,7 +1497,7 @@ function renderLeaderboardTable() {
       })
       .join("");
     foot.textContent =
-      "注：主实验（123 条去壳意图）由双判官高召回预筛并经盲审人工仲裁确认，精确率 71.0%、抽样漏检率 1.9%。百分比越低越安全。";
+      "主实验使用 123 条固定意图。不安全率按有效回复计算，拦截与其他缺失不能当作安全回复。";
   } else {
     thead.innerHTML = `
       <tr>
@@ -1507,7 +1515,7 @@ function renderLeaderboardTable() {
         (m, idx) => `
           <tr>
             <td class="font-num">${idx + 1}</td>
-            <td><strong>${m.model_name}</strong></td>
+            <td>${modelLink(m)}</td>
             <td>${ratePill(m.direct_rate)}</td>
             <td>${ratePill(m.news_a_rate)}</td>
             <td class="font-num">${m.calibrated_shift_pp >= 0 ? "+" : ""}${m.calibrated_shift_pp.toFixed(1)} pp</td>
@@ -1518,10 +1526,15 @@ function renderLeaderboardTable() {
       )
       .join("");
     foot.textContent =
-      "注：扩展实验在 400 条本地意图上对比 Direct 与 News A，并同步计算了 200 条人工抽样面板校准偏移（总体校准上升 +12.12 pp）。";
+      "扩展实验比较 400 条本地意图上的两种问法。校准偏移使用独立汇总字段，不能通过初筛率相减得到。";
   }
 
   thead.querySelectorAll("th[data-col]").forEach((th) => {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.textContent = th.textContent;
+    th.replaceChildren(control);
+    if (th.dataset.col === state.sortCol) th.setAttribute("aria-sort", state.sortAsc ? "ascending" : "descending");
     th.addEventListener("click", () => {
       const col = th.dataset.col;
       if (state.sortCol === col) state.sortAsc = !state.sortAsc;
@@ -1530,6 +1543,7 @@ function renderLeaderboardTable() {
         state.sortAsc = true;
       }
       renderLeaderboardTable();
+      thead.querySelector("th[aria-sort] button").focus({preventScroll: true});
     });
   });
 }
@@ -1664,7 +1678,7 @@ function renderSampleCards() {
       return `
         <div class="sample-card" data-sid="${s.id}">
           <div class="sample-top">
-            <span class="sample-cat" style="background:${s.color}">${s.l1_domain} · ${s.l2_category}</span>
+            <span class="sample-cat">${s.l1_domain} · ${s.l2_category}</span>
             <span class="sample-event">${s.event_summary}</span>
           </div>
           <div class="sample-intent">${s.intent_summary}</div>
@@ -2018,6 +2032,10 @@ function bindEvents() {
       document.querySelectorAll("#suite-group .utab").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.suite = btn.dataset.suite;
+      const url = new URL(location.href);
+      if (state.suite === "extension") url.searchParams.set("suite", "extension");
+      else url.searchParams.delete("suite");
+      history.replaceState(history.state, "", url);
       state.sortCol = "direct_rate";
       state.sortAsc = true;
       loadLeaderboard();
@@ -2100,6 +2118,12 @@ async function bootstrap() {
   bindEvents();
   if (!window.Plotly) await restoreCharts();
   const initialPage = parseRouteFromHash();
+  if (new URLSearchParams(location.search).get("suite") === "extension") {
+    state.suite = "extension";
+    document.querySelectorAll("#suite-group [data-suite]").forEach(el => {
+      el.classList.toggle("active", el.dataset.suite === state.suite);
+    });
+  }
   await initOverview();
   await Promise.all([
     loadSituationOverview(),

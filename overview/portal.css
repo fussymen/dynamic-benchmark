@@ -1,4 +1,23 @@
 /* Portal additions only. The figure never replaces an existing navigation tab. */
+.topbar,.page-view{--emerald:#006c50}
+.sample-cat{background:#263c65}
+.l2-item,.domain-summary-card,.sit-task-card{font:inherit;color:inherit;text-align:left;width:100%}
+.l2-item{background:white}
+.l2-bar-bg,.l2-bar-fill,.sit-bar-track,.sit-bar-fill,.sit-tm-box{display:block}
+.l2-item:focus-visible,.domain-summary-card:focus-visible,.sit-task-card:focus-visible{outline:3px solid #a33a13;outline-offset:-3px}
+@media (min-width:681px) and (max-width:1220px){
+  .topbar{height:auto;padding-block:10px}
+  .topbar-inner{flex-wrap:wrap;gap:8px}
+  .nav-links{order:3;width:100%;justify-content:space-between;gap:8px;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page-view.active{animation:none}
+}
+.research-link,.model-evidence{color:#1e45ac;font-weight:650;text-underline-offset:3px}
+.research-link{font-size:14px;white-space:nowrap;padding:7px 6px}
+#lb-thead button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.research-link:focus-visible,.model-evidence:focus-visible,#lb-thead button:focus-visible{outline:3px solid #a33a13;outline-offset:2px}
 .release-access{display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-end;gap:8px}
 .release-access .sit-status-pill{flex-basis:100%;justify-content:flex-end}
 .receipt-open{color:#076858;background:#f2fcf9;border:1px solid #9ecfc7;border-radius:9px;padding:8px 12px;font:600 14px/1.25 "Microsoft YaHei",sans-serif;cursor:pointer}

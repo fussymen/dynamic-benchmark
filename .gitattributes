@@ -1,0 +1,4 @@
+# Preserve reference bytes even on auto-CRLF checkouts.
+/data/static_bundle.json -text
+/statistics_report/examples/public-v1.json text eol=lf
+/research/snapshot.bib text eol=lf

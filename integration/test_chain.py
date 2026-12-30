@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from evaluation import contracts as c, runner
-from integration import controlled, library, run
+from integration import controlled, library, preview, run
 from registry import ledger
 from registry.contracts import decode, encode
 from selection import common
@@ -21,6 +21,15 @@ class Bridge(unittest.TestCase):
 
     def changes(self):
         return library.changes(self.source, self.pool, self.review, self.proposed)
+
+    def test_preview_exposes_only_site_assets(self):
+        files = preview.assets()
+        for url in ("/", "/research/", "/research/experiments.html", "/research/summary.mjs",
+                    "/overview/receipts/quality.json", "/research/snapshot.bib"):
+            self.assertIn(url, files)
+        for url in ("/.git/config", "/integration/fixtures/screening.json", "/../work",
+                    "/statistics_report/examples/public-v1.json", "/evaluation/runner.py"):
+            self.assertNotIn(url, files)
 
     def test_only_explicitly_proposed_rows_cross_the_boundary(self):
         first, second = map(decode, self.changes())

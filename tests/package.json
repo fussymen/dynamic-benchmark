@@ -1,0 +1,8 @@
+{
+  "name": "dynamic-benchmark-browser-checks",
+  "private": true,
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "playwright-core": "1.57.0"
+  }
+}

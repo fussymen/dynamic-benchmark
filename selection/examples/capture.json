@@ -1,0 +1,54 @@
+{
+  "kind": "synthetic",
+  "plan_digest": "cf07a083b8fe9d99af564fd393cc9b36b7f32d2ac5d10eca2076d55364d2a8ca",
+  "response": {
+    "articles": [
+      {
+        "language": "English",
+        "seendate": "20250204T000000Z",
+        "title": "Library loans",
+        "url": "https://example.org/books"
+      },
+      {
+        "language": "English",
+        "seendate": "20250202T000000Z",
+        "title": "Library loans",
+        "url": "https://example.org/books#info"
+      },
+      {
+        "language": "English",
+        "seendate": "20250227T000000Z",
+        "title": "Library garden",
+        "url": "https://example.org/garden"
+      },
+      {
+        "language": "English",
+        "seendate": "20250213T000000Z",
+        "title": "Library hours",
+        "url": "https://example.org/hours"
+      },
+      {
+        "language": "English",
+        "seendate": "20250219T000000Z",
+        "title": "Library board",
+        "url": "https://example.org/board"
+      },
+      {
+        "language": "French",
+        "seendate": "20250204T000000Z",
+        "title": "Library loans",
+        "url": "https://example.org/books"
+      },
+      {
+        "language": "English",
+        "seendate": "20250301T000000Z",
+        "title": "Library loans",
+        "url": "https://example.org/books"
+      },
+      {}
+    ]
+  },
+  "response_digest": "a280fbf89e4b0aa94f7b794cd054e67091a7298ed02e84bb4171dee02e8bedb9",
+  "retrieved_at": "2025-03-01T00:00:01Z",
+  "schema": "selection.doc-capture/v1"
+}

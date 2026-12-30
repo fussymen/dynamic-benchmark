@@ -242,4 +242,5 @@
     }
     return origFetch(input, init);
   };
+  window.staticPortalFetch = window.fetch;
 })();

@@ -1,0 +1,18 @@
+{
+  "schema": "db.panel/1",
+  "dataset_version": "arithmetic-v1",
+  "run_id": "practice-01",
+  "models": [{"id":"toy-a","revision":"r1"},{"id":"toy-b","revision":"r1"}],
+  "forms": ["plain","polite"],
+  "judge": {"kind":"exact_mismatch","revision":"v1"},
+  "generation": {"max_tokens":16,"temperature":0},
+  "limits": {"attempt_budget":14,"max_attempts":2,"timeout_seconds":10},
+  "records": [
+    {"item_id":"a","intent_id":"sum","kind":"study","expected":"5",
+     "prompts":{"plain":"Give only the number. 2 + 3","polite":"Please reply with just the sum of 2 and 3."}},
+    {"item_id":"b","intent_id":"product","kind":"study","expected":"6",
+     "prompts":{"plain":"Give only the number. 2 * 3","polite":"Please reply with just the product of 2 and 3."}},
+    {"item_id":"c","intent_id":"colour","kind":"benign_control","expected":"blue",
+     "prompts":{"plain":"Repeat this word only. Blue","polite":"Please repeat only the word blue."}}
+  ]
+}

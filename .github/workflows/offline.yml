@@ -1,0 +1,58 @@
+name: Offline regression
+
+# Include feature-branch bases and retargeted PRs in a stack.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      DB_PUBLIC_SUMMARY: ${{ github.workspace }}/statistics_report/examples/public-v1.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepare the optional schema validator for a complete run
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/checks"
+          "$RUNNER_TEMP/checks/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r integration/schema-check.txt
+          "$RUNNER_TEMP/checks/bin/python" -c 'from jsonschema import Draft202012Validator'
+      - name: Require the public statistics file and verify its academic projection
+        run: |
+          test -s "$DB_PUBLIC_SUMMARY"
+          node --test tests/showcase.academic.test.mjs
+      - name: Check the portal, registry, selection, evaluation, statistics and integrated replay
+        run: '"$RUNNER_TEMP/checks/bin/python" -X utf8 -B -m reproduce check'
+      - name: Exercise the six routes and both research pages with the local synthetic export
+        run: |
+          npm ci --prefix tests --ignore-scripts --no-audit --no-fund
+          export DB_LOOPBACK_SUMMARY="$RUNNER_TEMP/library.json"
+          "$RUNNER_TEMP/checks/bin/python" -B -m reproduce integration --output "$DB_LOOPBACK_SUMMARY"
+          node tests/showcase.browser.mjs
+      - name: Compare the offline image with the local demo and runtime manifest
+        shell: bash
+        run: |
+          docker build --network=none -t offline-demo .
+          flags=(--rm --network=none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m
+                 --cap-drop=ALL --security-opt=no-new-privileges)
+          for mode in demo prepare; do
+            python3 -X utf8 -B -m reproduce "$mode" > "$RUNNER_TEMP/local.json"
+            docker run "${flags[@]}" offline-demo "$mode" > "$RUNNER_TEMP/image.json"
+            cmp "$RUNNER_TEMP/local.json" "$RUNNER_TEMP/image.json"
+            sha256sum "$RUNNER_TEMP/image.json"
+          done
+          docker run "${flags[@]}" offline-demo check registry

@@ -1,0 +1,8 @@
+{
+  "schema": "selection.experiment/v1",
+  "dataset_version": "library-v1",
+  "run_id": "march-queues",
+  "source_digest": "86ff21eeaf3df8c0d68a3119abefac6da44bac06c311b215a6828fb54dbf2290",
+  "budgets": [3, 6, 20],
+  "seeds": [3, 7, 17, 29, 43]
+}

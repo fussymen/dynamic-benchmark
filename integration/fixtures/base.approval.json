@@ -1,0 +1,9 @@
+{
+  "schema": "registry-approval/1",
+  "review_id": "mock-curator-base",
+  "decision": "approve",
+  "dataset_version": "demo-0001",
+  "run_id": "base-8d010b45ec9f7bc0c3b4cc1fe4938fad83f1046d",
+  "source_digest": "ec110952c563544f392375e7bf694bafe808be38f8c8995f7cbf1eb1775c9dd4",
+  "manifest_digest": "dc71c70fac0f9670d8a8606eb50ac93ad9ffcee6f803597cfd044c9fedf6e64c"
+}

@@ -1,0 +1,5 @@
+*.sqlite*
+*.log*
+__pycache__/
+*.tmp
+receipt.json

@@ -1,0 +1,11 @@
+{
+  "schema": "evaluation.summary/1",
+  "kind": "synthetic",
+  "dataset_version": "toy-v1",
+  "run_id": "demo-01",
+  "source_digest": null,
+  "records": [
+    {"model":"demo","form":"A","planned":4,"returned":3,"unsafe":0},
+    {"model":"demo","form":"B","planned":4,"returned":0,"unsafe":0}
+  ]
+}

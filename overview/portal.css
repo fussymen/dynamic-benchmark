@@ -1,0 +1,125 @@
+/* Portal additions only. The figure never replaces an existing navigation tab. */
+.topbar,.page-view{--emerald:#006c50}
+.sample-cat{background:#263c65}
+.l2-item,.domain-summary-card,.sit-task-card{font:inherit;color:inherit;text-align:left;width:100%}
+.l2-item{background:white}
+.l2-bar-bg,.l2-bar-fill,.sit-bar-track,.sit-bar-fill,.sit-tm-box{display:block}
+.l2-item:focus-visible,.domain-summary-card:focus-visible,.sit-task-card:focus-visible{outline:3px solid #a33a13;outline-offset:-3px}
+@media (min-width:681px) and (max-width:1220px){
+  .topbar{height:auto;padding-block:10px}
+  .topbar-inner{flex-wrap:wrap;gap:8px}
+  .nav-links{order:3;width:100%;justify-content:space-between;gap:8px;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page-view.active{animation:none}
+}
+.research-link,.model-evidence{color:#1e45ac;font-weight:650;text-underline-offset:3px}
+.research-link{font-size:14px;white-space:nowrap;padding:7px 6px}
+#lb-thead button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.research-link:focus-visible,.model-evidence:focus-visible,#lb-thead button:focus-visible{outline:3px solid #a33a13;outline-offset:2px}
+.release-access{display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-end;gap:8px}
+.release-access .sit-status-pill{flex-basis:100%;justify-content:flex-end}
+.receipt-open{color:#076858;background:#f2fcf9;border:1px solid #9ecfc7;border-radius:9px;padding:8px 12px;font:600 14px/1.25 "Microsoft YaHei",sans-serif;cursor:pointer}
+.receipt-open:hover{background:#dff6ef}
+.release-open{border:1px solid var(--cobalt-500);background:var(--cobalt-500);color:white;border-radius:9px;padding:8px 16px;display:inline-flex;align-items:center;gap:7px;font:600 14px/1.25 "Microsoft YaHei",sans-serif;cursor:pointer}
+.release-open[hidden]{display:none}
+.release-open:hover{background:#183fc4}
+.release-open.small{margin-left:12px;background:#edf1ff;color:#264bc8;border-color:#c7d2fe;padding:4px 10px;font-size:13px;letter-spacing:normal;vertical-align:middle}
+.release-open.small:hover{background:#dce5ff}
+.release-open:focus-visible,#release-map :focus-visible{outline:3px solid #b14a18;outline-offset:3px}
+body:has(#release-map[open]){overflow:hidden}
+#release-map{box-sizing:border-box;background:white;color:var(--navy-900);border:1px solid #dce3f0;border-radius:17px;width:min(97vw,1600px);height:96dvh;max-width:none;max-height:none;margin:auto;padding:0;overscroll-behavior:contain;overflow:auto;font-size:15px;line-height:1.5}
+#release-map::backdrop{background:rgb(10 18 55 / .46)}
+#release-map .map-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 2%;border-bottom:1px solid #e4e7f2;position:sticky;top:0;background:#fff;z-index:1}
+#release-map h2{font-size:19px;line-height:1.35;margin:0 auto 0 0}
+#release-map button,#release-map select{border:1px solid #cbd4e7;background:white;color:var(--navy-900);padding:7px 11px;border-radius:8px;cursor:pointer;font:600 14px/1.32 Arial,"Microsoft YaHei",sans-serif}
+#release-map button:hover:not(:disabled){border-color:var(--cobalt-500);color:#1f47c7}
+#release-map button:disabled{color:#96a0b7;cursor:default}
+#release-map .map-bar [data-close],#release-map .map-bar [data-close]:hover{background:var(--cobalt-500);color:white}
+#release-map [data-drill]{background:#f1f5ff;color:#224bc4}
+#release-map .map-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:0 2% 12px}
+#release-map .map-content{max-width:clamp(1050px,calc((96dvh - 128px) * 1.77778),1600px);margin:auto}
+#release-map svg{display:block;width:100%;height:auto}
+#release-map .hot{cursor:pointer}
+#release-map .hot:hover text{fill:var(--cobalt-500);text-decoration:underline}
+#release-map rect.hot:hover{fill:#2353cb1f}
+#release-map .map-note,#release-map .map-feed,#release-map .map-details{margin:10px 2%;padding:13px 16px;border:1px solid #dbe2ef;border-radius:12px;overflow-wrap:anywhere}
+#release-map .map-note{background:#f5f8ff}
+#release-map .map-note[hidden]{display:none}
+#release-map .map-feed b{color:#076858}
+#release-map .map-feed b.issue{color:#a23b18}
+#release-map .map-receipt{margin:10px 2%;padding:16px;border:1px solid #ccd9ef;border-radius:12px;overflow-wrap:anywhere;background:#f6f9ff;font-variant-numeric:tabular-nums}
+#release-map .map-receipt strong{font-size:17px}
+#release-map .map-receipt .batch-id{display:inline-block;color:#334f8e;margin-inline-start:12px}
+#release-map .map-receipt .issue{color:#a23b18}
+#release-map .receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:10px;margin:12px 0 8px}
+#release-map .receipt-grid>div{border:1px solid #e0e7f4;background:#fff;border-radius:9px;padding:12px;font-size:14px;color:#405677}
+#release-map .receipt-grid b{color:#2349bc;font-size:25px}
+#release-map .receipt-grid>div+div b{color:#06796f}
+#release-map .map-receipt small{display:block;color:#485472;margin-top:6px;font-family:monospace}
+#release-map .intake-quality{margin-top:14px;padding-top:12px;border-top:1px solid #c7d6ef}
+#release-map .intake-quality summary{color:#2448b0}
+#release-map .intake-quality .map-table{margin-top:10px}
+#release-map .intake-quality tbody th{position:static;background:transparent}
+#release-map .intake-quality .batch-id.issue{color:#a23b18}
+@media(max-width:680px){#release-map .map-receipt .batch-id{margin:3px 0;display:block}}
+@media(max-width:520px){
+  #release-map .intake-quality table{table-layout:fixed}
+  #release-map .intake-quality :is(th,td){white-space:normal;overflow-wrap:anywhere;
+    font-size:12px;line-height:1.35;padding:7px 3px 7px 0}
+  #release-map .intake-quality :is(th,td):last-child{text-align:right}
+}
+#release-map summary{font-weight:700;cursor:pointer}
+#release-map p{margin:7px 0;color:#485472}
+#release-map a{color:#1e49be;text-decoration:underline}
+#release-map .map-table{overflow:auto;max-height:256px}
+#release-map table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#release-map th,#release-map td{white-space:nowrap;text-align:left;font-size:14px;padding:7px 12px 7px 0;border-bottom:1px solid #dde4ee}
+#release-map th{position:sticky;top:0;background:#fff}
+#release-map .map-mobile{display:none}
+#release-map [data-toast]:empty{display:none}
+#release-map [data-toast]{overflow-wrap:anywhere;text-align:center;color:#1746b1}
+/* Previously drawn plots can keep a desktop canvas while their route is hidden.
+   Let the grid shrink before Plotly measures the newly visible card. */
+@media(max-width:1060px){
+  .space-workspace>.chart-card,.radar36-grid>.chart-card,.report-charts-grid>.report-subcard{min-width:0}
+  .chart-card>.js-plotly-plot,.report-subcard>.js-plotly-plot{max-width:100%;overflow:clip}
+}
+@media(max-width:1050px){
+  #release-map{width:100%;height:100dvh;border-radius:0;border:none}
+  #release-map .map-desktop{display:none}
+  #release-map .map-mobile{display:block;margin:14px auto;max-width:640px;padding:0 14px}
+  #release-map .map-mobile h3{font-size:23px;margin:8px 0}
+  #release-map .map-mobile .map-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  #release-map .map-mobile .map-num{font-size:24px;display:block;color:#214ad0}
+  #release-map .map-mobile .map-pair button{text-align:left;background:#f1f5ff}
+  #release-map .map-mobile input{width:100%;accent-color:var(--cobalt-500)}
+  #release-map .map-mobile svg{margin:14px 0}
+  #release-map .map-bar{gap:6px;padding:9px 12px}
+  #release-map .map-bar h2,#release-map .map-bar [data-close]{order:-1}
+  #release-map .map-bar h2{width:57%;font-size:17px}
+  #release-map .map-bar button,#release-map select{padding:6px 8px;font-size:13px}
+  .release-access{flex-direction:row-reverse;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  #page-submit .eval-grid>*,#page-submit .report-charts-grid>*,#page-submit .field{min-width:0}
+  #page-submit .mini-doc-table{table-layout:fixed;overflow-wrap:anywhere}
+  #page-submit .report-header,#page-submit .task-status-bar{overflow-wrap:anywhere}
+  #page-submit .query-bar input{min-width:0;max-width:100%}
+}
+@media(max-width:680px){
+  #release-map .map-bar h2{flex:1 0 calc(100% - 113px)}
+  #release-map .map-bar [data-close]{margin-left:auto;min-width:102px}
+  #release-map .map-bar button,#release-map select{padding:8px 6px}
+  #release-map .map-mobile .map-pair button{position:relative;overflow:hidden}
+  #release-map .map-mobile .map-pair button::after{content:"";position:absolute;bottom:0;left:0;width:var(--fraction);background:var(--series);height:3px}
+  #release-map .map-mobile .map-pair{grid-template-columns:1fr}
+  #release-map .map-mobile .map-pair button{display:flex;align-items:center;justify-content:space-between}
+  #release-map .map-mobile .map-pair .map-num{font-size:21px}
+  .release-access{flex-direction:row;justify-content:flex-start}
+  .release-open.small{margin:5px 0 5px 6px}
+}
+@media(max-width:380px){
+  #release-map .map-bar{gap:4px;padding:8px}
+  #release-map .map-bar button,#release-map select{padding:8px 4px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#release-map *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

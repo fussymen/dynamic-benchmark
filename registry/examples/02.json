@@ -1,0 +1,11 @@
+{
+  "schema": "registry-source/1",
+  "kind": "synthetic",
+  "dataset_version": "demo-0002",
+  "run_id": "library-b",
+  "parent_digest": "fe9161d4268d3bc435811ab726645db5f9373d6493b66bd4f3a3fb4bac838735",
+  "records": [
+    {"id": "quiet-seats", "source_id": "floor-plan", "route": "active"},
+    {"id": "new-books", "source_id": "next-catalog", "route": "pending"}
+  ]
+}

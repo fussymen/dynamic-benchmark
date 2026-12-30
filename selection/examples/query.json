@@ -1,0 +1,10 @@
+{
+  "schema": "selection.doc-query/v1",
+  "dataset_version": "library-v1",
+  "run_id": "library-feb",
+  "query": "\"public library\"",
+  "start": "2025-02-01T00:00:00Z",
+  "end": "2025-03-01T00:00:00Z",
+  "language": "English",
+  "max_records": 8
+}

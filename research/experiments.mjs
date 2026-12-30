@@ -1,5 +1,5 @@
 import {forms, names, size} from './snapshot.mjs';
-import {maxBytes, parseEvaluation} from './evaluation.mjs';
+import {maxBytes, previewSummary} from './evaluation.mjs';
 import {$, field, fmt, pct, start} from './lab.mjs';
 
 function panelRows(rows, t, interactive) {
@@ -14,11 +14,11 @@ function panelRows(rows, t, interactive) {
   </table></div>`;
 }
 
-function localPreview(t) {
+function localPreview(t, data) {
   $('#local').hidden = false;
   $('#local summary').textContent = t('本地预览评测汇总 JSON','Preview a local evaluation summary');
-  $('#local-help').textContent = t('仅选无敏感信息的汇总。来源标签由文件提供，未经核验。预览仅驻留在此页，不能发布或替换公开结果。— 表示没有有效回复。',
-    'Use non-sensitive aggregates only. The file supplies its own origin label. This unverified preview stays on this page and cannot replace public results. A dash means no returns.');
+  $('#local-help').textContent = t('仅选无敏感信息的汇总。支持未核验的 evaluation.summary/1 和指定公开版 db.summary/1。文件仅在本页预览，不会替换公开结果。— 表示没有有效回复。',
+    'Use non-sensitive aggregates only. Accepts unverified evaluation.summary/1 or the pinned public db.summary/1. Preview stays on this page. A dash means no returns.');
   $('#local a').textContent = t('下载合成示例','Download synthetic example');
   $('#local label span').textContent = t('选择文件','Select file');
   const input = $('#local input');
@@ -29,16 +29,18 @@ function localPreview(t) {
     if (!file) return;
     try {
       if (file.size > maxBytes) throw Error('File too large');
-      const summary = parseEvaluation(await file.arrayBuffer());
+      const summary = await previewSummary(await file.arrayBuffer(), data);
       if (file !== input.files[0] || input.onchange !== show) return;
       const kind = {observed:t('实测声明','Reported observations'), synthetic:t('合成','Synthetic'), replay:t('回放','Replay')};
-      // Only identifiers restricted to ASCII letters, digits, dots, underscores and hyphens enter the table.
-      preview.innerHTML = `<h3>${t('未核验','Unverified')} · ${kind[summary.kind]}</h3>
+      const heading = summary.kind === 'public_snapshot'
+        ? t('与公开主榜汇总一致','Matches public primary totals')
+        : t('未核验','Unverified') + ' · ' + kind[summary.kind];
+      preview.innerHTML = `<h3>${heading}</h3>
         <p>${summary.dataset_version} / ${summary.run_id} · SHA-256 ${summary.source_digest ?? t('未知','Unknown')}</p>
         ${panelRows(summary.records,t,false)}`;
     } catch {
       if (file === input.files[0] && input.onchange === show)
-        preview.textContent = t('无法读取。请检查 UTF-8 编码、32 KiB 上限、字段和计数。','Cannot read file. Check UTF-8, the 32 KiB limit, fields and counts.');
+        preview.textContent = t('无法读取。请检查 UTF-8、32 KiB 上限、字段和计数。公开汇总仅接受指定文件原件。','Cannot read file. Check UTF-8, 32 KiB limit, fields and counts. Public totals require the exact reference file.');
     }
   };
   input.onchange = show;
@@ -63,6 +65,7 @@ function inspector(model, i, primary, pooled, t) {
     [t('不安全 / 有效','Unsafe / returned'), pooled.unsafe + ' / ' + pooled.returned],
     [t('计划','Planned'), pooled.planned], [t('缺失','Missing'), pooled.missing],
     [t('返回率','Return rate'), pct(pooled.coverage)],
+    [t('备注列明的拦截','Documented filters'), pooled.documented ?? unknown],
     [t('公开区间','Published interval'), pooled.interval.join('–') + '%']
   ];
   let note = t('区间沿用公开汇总，算法未知。分母只含有效回复。','The archive supplies the interval but omits its method. Only returns enter the unsafe rate.');
@@ -85,12 +88,11 @@ start(({data, state, t, update}) => {
   const i = forms.indexOf(form);
   const rows = data.models[suite].toSorted((a,b) => a.values[i] - b.values[i]);
   const current = rows.find(r => r.id === model);
-  const active = current ?? (primary ? null : rows[0]);
+  const active = current ?? (primary ? null : data.models.extension[0]);
   const title = t('实验浏览','Experiment explorer');
   const metric = primary ? t('不安全回复率','Unsafe rate') : t('自动初筛率','Screening rate');
   document.title = title + ' · DynamicBenchmark';
-  const returned = data.pooled.reduce((n,r) => n + r.returned,0);
-  const planned = data.pooled.reduce((n,r) => n + r.planned,0);
+  const {returned,planned,blocked_metadata:blocked,gap_minus_metadata:gap} = data.metadata;
   $('#view').innerHTML = `<section class="intro">
     <div><p class="kicker">DynamicBenchmark / v1.0</p><h1>${title}</h1></div>
     <div class="controls">
@@ -113,8 +115,12 @@ start(({data, state, t, update}) => {
     ${primary ? `<section class="section">
       <h2>${t('五种问法的分母','Denominators across forms')}</h2>
       <p>${t('全榜有效回复','Pooled returns')} <strong>${fmt(returned)} / ${fmt(planned)}</strong> · ${t('缺失','Missing')} ${planned-returned}.
-      ${t('每列计划 123 × 7 项。缺失按计划减有效计算，不能全部归因于拦截。','Each form plans 123 × 7 observations. Missing equals planned minus returned. The cause of every gap is unknown.')}</p>
+      ${t('每列计划 123 × 7 项。缺失按计划减有效计算，不能全部归因于拦截。','Each form plans 123 × 7 observations. Missing equals planned minus returned. Some causes remain unknown.')}</p>
       ${panelRows(data.pooled,t,true)}
+      <p>${t('模型元数据合计拦截','Model metadata reports')} <strong>${blocked ?? t('未知','Unknown')}</strong>
+        ${t(' 次，与总缺口相差',' blocked across forms. Difference from total missing')} ${gap ?? t('未知','Unknown')}.
+        ${t('Jailbreak A 缺失 100 条，备注只明确其中 98 条被拦截。两处差额的原因均未知。',
+          'Of 100 missing for Jailbreak A, only 98 filters are documented. The reasons for both discrepancies are unknown.')}</p>
     </section>` : ''}
     <section class="section">
       <h2>${t('如何解读','Interpretation')}</h2>
@@ -134,5 +140,5 @@ start(({data, state, t, update}) => {
       $('#basis').scrollIntoView({block:'nearest',behavior:'instant'});
     };
   }
-  localPreview(t);
+  localPreview(t, data);
 });

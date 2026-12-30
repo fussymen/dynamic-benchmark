@@ -12,7 +12,7 @@ export const field = (id, label, values, selected) =>
     '<option value="' + key + '"' + (key === selected ? ' selected' : '') + '>' + name + '</option>'
   ).join('') + '</select></label>';
 
-export async function start(render) {
+export async function start(render, {home=false}={}) {
   let data;
   try {
     data = await load();
@@ -21,7 +21,11 @@ export async function start(render) {
     return;
   }
   $('#loading').remove();
-  const read = () => selection(new URLSearchParams(location.search), data);
+  const read = () => {
+    const params = new URLSearchParams(location.search);
+    if (home && !params.has('month')) params.set('month','202407');
+    return selection(params,data);
+  };
   function paint(state, focus) {
     const t = translate(state.lang);
     document.documentElement.lang = t('zh-CN','en');
@@ -30,14 +34,16 @@ export async function start(render) {
         <path d="M2 23H9L17 6H30M2 17H7L15 0" stroke="#2654c3" stroke-width="3" fill="none"/>
         <path d="M2 29H13L21 12H30" stroke="#007369" stroke-width="3" fill="none"/>
       </svg>DynamicBenchmark</a>
-      <nav><a href="../#/overview">${t('完整门户','Portal')}</a>
+      <nav><a href="${(home ? './experiments.html' : './') + query(state)}">${home ? t('实验浏览','Experiments') : t('研究主页','Research')}</a>
+        <a href="../#/overview">${t('完整门户','Portal')}</a>
         <a href="${mapLink(state)}">${t('交互总览','Overview')}</a>
+        ${home ? '<a href="#resources">'+t('复现与引用','Reproduce & cite')+'</a>' : ''}
         <button id="lang" lang="${t('en','zh-CN')}">${t('English','中文')}</button></nav></div>`;
     $('footer').innerHTML = `<a href="${source}">DynamicBenchmark · 8a35825 ↗</a>
       <span>SHA-256 · ${digest}</span>`;
     const update = (changes, target) => {
       const next = {...state, ...changes};
-      history.pushState(null, '', query(next) + location.hash);
+      history.pushState(null, '', query(next));
       paint(next, target);
     };
     render({data, state, t, update});
@@ -45,5 +51,6 @@ export async function start(render) {
     if (focus) $(focus)?.focus({preventScroll:true});
   }
   paint(read());
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   window.addEventListener('popstate', () => paint(read()));
 }

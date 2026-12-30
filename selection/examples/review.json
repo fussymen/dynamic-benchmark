@@ -1,0 +1,12 @@
+{
+  "schema": "selection.review/v1",
+  "reviewer": "simulated",
+  "audit_digest": "141eea0f03405af8b83a30f5b2b5677f18babb2dab39ea72a403d1a63bdef6c7",
+  "records": [
+    {"id": "d", "decision": "propose", "reason": "new-objective"},
+    {"id": "e", "decision": "exclude", "reason": "same-as-d"},
+    {"id": "g", "decision": "propose", "reason": "new-objective"},
+    {"id": "k", "decision": "hold", "reason": "check-old2"},
+    {"id": "n", "decision": "exclude", "reason": "exact-repeat"}
+  ]
+}

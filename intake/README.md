@@ -1,5 +1,8 @@
 # GDELT input counts and the private receiver
 
+For the paired self-hosted build, see [the loopback reader and read-only ledger projection](../hosting/README.md).
+Only the Pages edition uses the independent public channel below.
+
 ## Shared public window
 
 The [scheduled build](../.github/workflows/public-intake.yml) reads [The GDELT Project](https://www.gdeltproject.org/) directly. It runs on a standard GitHub-hosted runner for the public project. Its only inputs are the public index, archive files and the previous public window. It cannot inspect a private receiver. It never opens the candidate ledger, calls DOC, runs inference or updates admissions, evaluation data or scores. Credit and link to The GDELT Project when sharing aggregates.

@@ -1,5 +1,7 @@
 # DynamicBenchmark
 
+[Self-host both portals with one receiver · 同源托管与回退](hosting/README.md)
+
 [Paper results](research/paper.html?lang=en) · [论文实测](research/paper.html) · [Sources and checks](research/README.md)
 
 [Original portal](https://fussymen.github.io/dynamic-benchmark/) · [Full portal preview](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) · [中文说明](README.zh-CN.md)

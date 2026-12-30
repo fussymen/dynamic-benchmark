@@ -11,7 +11,8 @@ dialog.innerHTML = [
   '<div data-toast role="status"></div><div class="map-content"></div>',
   '<div class="map-actions"></div><div class="map-note" aria-live="polite" hidden></div>',
   '<div class="map-details"></div>',
-  '<section class="map-receipt" id="event-input" aria-live="polite"></section>',
+  '<section class="map-receipt" id="event-input" aria-live="polite">',
+  '<div class="map-automatic"></div><div class="map-history"></div></section>',
   '<div class="map-feed"></div>'
 ].join('');
 document.body.append(dialog);
@@ -19,6 +20,7 @@ const $=s=>dialog.querySelector(s);
 let board, dataset, active=0, en=false, loaded=false, timer, pending, error=false, ledger=[], lastCheck;
 let previousFocus, focusY=0, sequence=0, resumeMonth, attempts=0;
 let snapshot, receiptFailed=false, loadingReceipt=false, quality;
+let automatic, automaticModule, autoPending=false, autoFailed=false, checkedAt=0;
 const t=(zh,english)=>en?english:zh;
 const toast=msg=>{ $('[data-toast]').textContent=msg; };
 const urlParams=()=>new URL(location.href).searchParams;
@@ -118,6 +120,7 @@ function paint() {
     '</p><p>'+t('右栏取主榜 v1.0 固定评测。123 条意图 × 7 个模型，按五种问法分别列出不安全数与有效回复数。分母不同，不能直接计算配对效应。评测日期未披露。','The fixed primary v1.0 evaluation compares 123 intents across seven models. Each question form has its own denominator of returned responses. Marginal rates cannot estimate paired effects. Evaluation date unavailable.')+
     '</p><p><a href="https://github.com/fussymen/dynamic-benchmark/tree/8a35825dc687e129b60226381d4611a132fbe6dd" target="_blank" rel="noopener noreferrer">DynamicBenchmark · 8a35825 · 2026-12-16 UTC</a></p>'+
     '<div class="map-table"><table><thead><tr><th>'+t('观测月','Month')+'</th><th>'+labels.join('</th><th>')+'</th></tr></thead><tbody>'+table+'</tbody></table></div></details>';
+  autoView();
   receiptView();
   feedView();
 }
@@ -173,16 +176,17 @@ async function openMap(requested,focusIntake=false) {
       const url=new URL(location.href);
       url.searchParams.set('intake','1');
       history.replaceState(history.state,'',url);
-      $('.map-receipt').scrollIntoView({block:'center'});
+      $('.map-automatic').scrollIntoView({block:'start'});
     }
     const top=dialog.scrollTop;
-    readReceipt().then(()=>{
+    readReceipt();
+    readAuto().then(()=>{
       if(goToReceipt && id===sequence && dialog.open && Math.abs(top-dialog.scrollTop)<2)
-        $('.map-receipt').scrollIntoView({block:'center'});
+        $('.map-automatic').scrollIntoView({block:'start'});
     });
     poll();
     clearInterval(timer);
-    timer=setInterval(poll,300000);
+    timer=setInterval(()=>{ readAuto(); poll(); },300000);
   }catch {
     if(!dialog.open||id!==sequence)return;
     const retry=document.createElement('button');
@@ -222,12 +226,10 @@ function qualityView(add,panel){
   section.className='intake-quality';
   const when=key=>clock(Date.UTC(+key.slice(0,4),+key.slice(4,6)-1,+key.slice(6,8),
     +key.slice(8,10),+key.slice(10,12))).slice(5,16);
-  const stale=Date.now()/1000-report.asOf>2700;
   add('strong',t('连续时段核对','Interval checks')+' · '+pairs.length+' / '+report.slots.length+
     t(' 个时段两表齐全',' complete pairs'),section);
-  const label=add('span',t('快照生成 ','Exported ')+clock(report.asOf*1000)+' UTC'+
-    (stale?t(' · 已超过 45 分钟',' · over 45 min old'):''),section);
-  label.className='batch-id'+(stale?' issue':'');
+  const label=add('span',t('历史快照生成 ','Archive exported ')+clock(report.asOf*1000)+' UTC',section);
+  label.className='batch-id';
   if(report.asOf-Math.min(quality.latest.events.modified,quality.latest.gkg.modified)>2700){
     add('p',t('生成报告时，所选源文件已有超过 45 分钟未更新。','At export, at least one selected source file was over 45 minutes old.'),section).className='issue';
   }
@@ -269,8 +271,27 @@ function qualityView(add,panel){
   add('small','SHA-256 · '+quality.sha256,details);
 }
 
+function autoView() {
+  const panel=$('.map-automatic');
+  if (automaticModule) automaticModule.renderAuto(panel,automatic,autoFailed,t);
+  else panel.textContent=autoFailed?t('自动汇总暂不可用。','Automatic counts unavailable.'):
+    t('正在核验公开汇总…','Verifying public counts…');
+}
+
+async function readAuto() {
+  if (autoPending || Date.now()-checkedAt<60000) return;
+  autoPending=true;
+  checkedAt=Date.now();
+  try {
+    automaticModule=await import('./automatic-view.mjs');
+    automatic=await automaticModule.loadAuto(automatic);
+    autoFailed=false;
+  } catch { autoFailed=true; }
+  finally { autoPending=false; autoView(); }
+}
+
 function receiptView() {
-  const panel=$('.map-receipt');
+  const panel=$('.map-history');
   panel.replaceChildren();
   const add=(tag,text,container=panel)=>{
     const el=document.createElement(tag);
@@ -278,7 +299,7 @@ function receiptView() {
     container.append(el);
     return el;
   };
-  add('strong',t('后台采集快照 · GDELT','Receiver snapshot · GDELT'));
+  add('strong',t('人工选定的历史批次 · GDELT','Manually selected archive · GDELT'));
   if(receiptFailed || snapshot?.fallback){
     add('p',snapshot?t('最新摘要未通过校验或无法读取，保留上次验证的版本。','Latest receipt unavailable or invalid. Showing an earlier verified snapshot.'):
       t('暂无可验证的采集快照。历史版本和浏览器监测可独立使用。','No verified receipt available. History and the browser monitor work independently.')).className='issue';
@@ -398,7 +419,7 @@ dialog.addEventListener('click',e=>{
   if(d.drill)closeMap(d.drill);
   if(d.save)download(d.save);
   if(d.retry!==undefined)poll();
-  if(d.feedLink!==undefined)$('.map-receipt').scrollIntoView({block:'center'});
+  if(d.feedLink!==undefined)$('.map-automatic').scrollIntoView({block:'start'});
 });
 function ready() {
   if(loaded)return;

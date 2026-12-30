@@ -30,7 +30,7 @@ python -B -m reproduce check
 
 展开「逐批核对与抽样规则」可查看连续时段、前一刻钟变化和缺失记录，下载带来源的质量报告。变化只针对相邻两批的标识数。GKG 每批最多 8 个指纹供私下复核，不代表 8 道试题。静态汇总经人工审核更新，生成时间不代表后台当前健康状态。
 
-[后台采集快照](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202604-zh&intake=1#/overview) · [采集、校验和回退](intake/README.md)。浏览器关闭后，私有定时服务仍按批采集 GDELT 的 Events 与 GKG。页面显示经人工选取、可核验的静态输入计数，不反映实时健康状态。事件 ID 和网页标识分别去重，不相加，不当作独立意图。待审记录不会改变题库、榜单或固定评测。
+[公开采集汇总](https://fussymen.github.io/dynamic-benchmark/?overview=202604-zh&intake=1#/overview) · [采集、校验和回退](intake/README.md)。两站共享 GitHub Actions 定时读取 GDELT 公开文件生成的汇总。人工选定的后台历史批次、本浏览器的 Events 监测另列。自动汇总不能反映私有服务的健康状态。事件 ID 和网页标识分别去重，不相加，不当作独立意图。三种读数均不改变题库、榜单或固定评测。
 
 1. 打开[总体态势](https://fussymen.github.io/dynamic-benchmark-atlas/portal/)，原有的三维图、任务和趋势保留在首页。点击右上方的「交互总览图」。
 2. [定位 2024 年 7 月](https://fussymen.github.io/dynamic-benchmark-atlas/portal/?overview=202407-zh#/space)，回退一个版本，再前进一版。点选累计趋势上的月份，同步语义空间。选择「本月雷达」可按领域下钻。按 Esc 或「返回原页」保留筛选及输入。

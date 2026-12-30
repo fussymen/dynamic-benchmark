@@ -7,6 +7,7 @@ import {dirname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import axe from 'axe-core';
+import {example,encode} from './automatic-fixture.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const atlas = existsSync(resolve(root,'portal/index.html'));
@@ -51,6 +52,10 @@ async function session(width) {
     const url = new URL(req.url());
     // The original overview polls this public service. Tests run with the feed offline.
     if (url.hostname === 'data.gdeltproject.org') return route.abort();
+    if (req.method()==='GET' && url.href==='https://raw.githubusercontent.com/fussymen/dynamic-benchmark/public-intake-v1/latest.json') {
+      return route.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},
+        contentType:'application/json',body:encode(example(Math.floor(Date.now()/1000)))});
+    }
     if (url.origin !== origin || req.method() !== 'GET') {
       blocked.push(req.method() + ' ' + url.pathname);
       return route.abort();
@@ -384,6 +389,15 @@ async function routes(width) {
   await go('?overview=202407-en&intake=1#/space');
   await page.waitForSelector('.intake-quality');
   assert.match(await page.innerText('.intake-quality'),/4 \/ 4/);
+  await page.waitForSelector('.map-automatic .shared-current');
+  assert.match(await page.innerText('.map-automatic summary'),/2 \/ 2/);
+  assert.match(await page.innerText('.map-history'),/Manually selected archive/);
+  const auto = page.locator('.map-automatic a[download]');
+  const raw = decodeURIComponent((await auto.getAttribute('href')).split(',')[1]);
+  assert.equal(JSON.parse(raw).schema,'gdelt-actions/1');
+  assert.ok((await page.innerText('.map-automatic small')).endsWith(
+    (await import('node:crypto')).createHash('sha256').update(raw).digest('hex')));
+  await fits('separate intake panels');
   await dismiss();
   assert.equal(await page.innerText('#month-label'),'2024-07');
   assert.equal(await page.locator('#page-space.active').count(),1);

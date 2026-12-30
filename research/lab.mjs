@@ -35,6 +35,7 @@ export async function start(render, {home=false}={}) {
         <path d="M2 29H13L21 12H30" stroke="#007369" stroke-width="3" fill="none"/>
       </svg>DynamicBenchmark</a>
       <nav><a href="${(home ? './experiments.html' : './') + query(state)}">${home ? t('实验浏览','Experiments') : t('研究主页','Research')}</a>
+        <a class="paper-link" href="./paper.html?lang=${state.lang}&amp;form=${state.form}">${t('论文实测','Paper results')}</a>
         <a href="../#/overview">${t('完整门户','Portal')}</a>
         <a href="${mapLink(state)}">${t('交互总览','Overview')}</a>
         ${home ? '<a href="#resources">'+t('复现与引用','Reproduce & cite')+'</a>' : ''}

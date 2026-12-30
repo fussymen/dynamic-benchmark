@@ -63,7 +63,8 @@ function fixed({data,state,t}) {
       <span>${names[i]}</span><span>${r.unsafe}/${r.returned}</span><span>${r.missing}</span><strong>${pct(r.rate)} ↗</strong>
     </a>`).join('')}
     <p class="caption">${t('返回率','Return rate')} <strong>${fmt(total)}/${fmt(planned)} · ${pct(100*total/planned)}</strong>.
-      ${t('分母不同，汇总率之差不能代表配对净差。','Unequal denominators. Paired effects are unknown.')}</p>
+      ${t('分母不同，汇总率之差不能代表配对净差。','Pooled rates have different denominators.')}
+      <a href="./paper.html?lang=${state.lang}">${t('查看论文配对结果','See reported matched pairs')}</a></p>
   </section>`;
 }
 

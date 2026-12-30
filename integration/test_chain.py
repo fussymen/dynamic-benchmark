@@ -25,7 +25,8 @@ class Bridge(unittest.TestCase):
     def test_preview_exposes_only_site_assets(self):
         files = preview.assets()
         for url in ("/", "/research/", "/research/experiments.html", "/research/summary.mjs",
-                    "/overview/receipts/quality.json", "/research/snapshot.bib"):
+                    "/overview/receipts/quality.json", "/research/snapshot.bib",
+                    "/research/paper.html", "/research/paper.json", "/research/paper-view.mjs"):
             self.assertIn(url, files)
         for url in ("/.git/config", "/integration/fixtures/screening.json", "/../work",
                     "/statistics_report/examples/public-v1.json", "/evaluation/runner.py"):

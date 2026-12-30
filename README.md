@@ -1,5 +1,7 @@
 # DynamicBenchmark
 
+[Paper results](research/paper.html?lang=en) · [论文实测](research/paper.html) · [Sources and checks](research/README.md)
+
 [Original portal](https://fussymen.github.io/dynamic-benchmark/) · [Full portal preview](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) · [中文说明](README.zh-CN.md)
 
 **How much new intent coverage comes from a larger library?** The public history shows 2,361 more candidates and a net gain of 119 intent clusters from June to July 2024. Similar questions can share a cluster. Changes to selection rules can also affect the count.

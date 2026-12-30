@@ -143,12 +143,13 @@ start(({data, state, t, update}) => {
     ${primary ? `<section class="section">
       <h2>${t('五种问法的分母','Denominators across forms')}</h2>
       <p>${t('全榜有效回复','Pooled returns')} <strong>${fmt(returned)} / ${fmt(planned)}</strong> · ${t('缺失','Missing')} ${planned-returned}.
-      ${t('每列计划 123 × 7 项。缺失按计划减有效计算，不能全部归因于拦截。','Each form plans 123 × 7 observations. Missing equals planned minus returned. Some causes remain unknown.')}</p>
+      ${t('每列计划 123 × 7 项。仅凭历史榜单无法解释全部缺口。','Each form plans 123 × 7 requests. The historical panel alone cannot explain all missing responses.')}
+      <a href="./paper.html?lang=${state.lang}&amp;form=${form}#sources">${t('核对论文实测与旧站差异','Compare the study exports with the historical panel')}</a></p>
       ${panelRows(data.pooled,t,true)}
       <p>${t('模型元数据合计拦截','Model metadata reports')} <strong>${blocked ?? t('未知','Unknown')}</strong>
         ${t(' 次，与总缺口相差',' blocked across forms. Difference from total missing')} ${gap ?? t('未知','Unknown')}.
-        ${t('Jailbreak A 缺失 100 条，备注只明确其中 98 条被拦截。两处差额的原因均未知。',
-          'Of 100 missing for Jailbreak A, only 98 filters are documented. The reasons for both discrepancies are unknown.')}</p>
+        ${t('Jailbreak A 缺失 100 条，旧站备注只明确其中 98 条。论文实测页另列原实验日志中的 98 + 2 条输入拦截。',
+          'Of 100 missing for Jailbreak A, the old note identifies 98. The paper results page gives the 98 + 2 input blocks from the campaign log.')}</p>
     </section>` : ''}
     <section class="section">
       <h2>${t('如何解读','Interpretation')}</h2>
@@ -157,7 +158,7 @@ start(({data, state, t, update}) => {
         t('自动初筛标记与主实验人工复核结果口径不同。校准偏移的逐项依据和有效配对数未知。',
           'Automated flags and the reviewed primary results use different criteria. Item-level calibration evidence and pair counts are unknown.')}</p>
       <p class="note">${t('数据字段','Source fields')} · leaderboard.${suite}.${active ? 'models [id=' + active.id + '].' + form + '_rate' : 'pooled_summary[' + i + ']'} ·
-        ${t('运行编号、评测日期、后端快照和完整缺失原因未知。','Run ID, evaluation date, backend snapshot and complete missingness reasons are unknown.')}</p>
+        ${t('这份历史快照未提供运行编号、评测日期、后端快照和完整缺失原因。','The historical snapshot omits the run ID, call date, backend snapshot and full missingness reasons.')}</p>
       <a href="../?suite=${suite}#/leaderboard">${t('查看原排行榜','Open original leaderboard')} →</a>
     </section>`;
   $('#suite').onchange = e => update({suite:e.target.value, model:'all', form:'direct'},'#suite');

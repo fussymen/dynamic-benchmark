@@ -51,6 +51,21 @@ body:has(#release-map[open]){overflow:hidden}
 #release-map .map-feed b.issue{color:#a23b18}
 #release-map .map-receipt{margin:10px 2%;padding:16px;border:1px solid #ccd9ef;border-radius:12px;overflow-wrap:anywhere;background:#f6f9ff;font-variant-numeric:tabular-nums}
 #release-map .map-receipt strong{font-size:17px}
+#release-map .map-automatic{scroll-margin-top:85px}
+#release-map .map-history{margin-top:22px;padding-top:18px;border-top:1px solid #c7d6ef}
+#release-map .shared-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+#release-map .shared-heading span,#release-map .shared-current{display:inline-block;padding:2px 8px;background:#ddf5ef;color:#005749;border-radius:6px;font-size:13px}
+#release-map .shared-time{margin:6px 0;color:#405677}
+#release-map .shared-pair{display:inline-block;margin-right:10px}
+#release-map .map-automatic details{margin:10px 0 14px}
+#release-map .map-automatic summary{cursor:pointer;color:#2448b0}
+#release-map .map-automatic .map-table{margin-top:8px}
+#release-map .map-automatic tbody th{position:static;background:transparent}
+@media(max-width:680px){
+  #release-map .map-automatic{scroll-margin-top:108px}
+  #release-map .map-automatic table{width:100%;table-layout:fixed}
+  #release-map .map-automatic :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:6px 3px}
+}
 #release-map .map-receipt .batch-id{display:inline-block;color:#334f8e;margin-inline-start:12px}
 #release-map .map-receipt .issue{color:#a23b18}
 #release-map .receipt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:10px;margin:12px 0 8px}

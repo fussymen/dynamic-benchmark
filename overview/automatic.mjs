@@ -1,8 +1,10 @@
-// Shared by both portals. Only a fixed public data branch can supply the automatic panel.
+// Only the paired server build marks these HTML entries. Never choose a source from the URL.
+export const localLedger = globalThis.document?.querySelector?.('meta[name="gdelt-input"]')?.content==='local-ledger-v1';
+const schema = localLedger ? 'gdelt-ledger-window/1' : 'gdelt-actions/1';
 import {batchTime, validateSlot} from './receipt.mjs';
 import {compact, digest} from './window.mjs';
 
-export const base = 'https://raw.githubusercontent.com/fussymen/dynamic-benchmark/public-intake-v1/';
+export const base = localLedger ? '/counts/' : 'https://raw.githubusercontent.com/fussymen/dynamic-benchmark/public-intake-v1/';
 const tables = ['events','gkg'];
 const limit = 8192;
 const check = ok => { if (!ok) throw Error('Invalid automatic aggregate'); };
@@ -20,7 +22,7 @@ export async function verifyAuto(bytes, now=seconds()) {
   check(text===compact(envelope) && await digest(data)===sha256);
   fields(data,'asOf conflicts fallback retryAfter schema slots source status');
   const {asOf,conflicts,fallback,retryAfter,slots,status} = data;
-  check(data.schema==='gdelt-actions/1' && data.source==='The GDELT Project https://www.gdeltproject.org/');
+  check(data.schema===schema && data.source==='The GDELT Project https://www.gdeltproject.org/');
   check(Number.isSafeInteger(asOf) && asOf>=1424304000 && asOf<=now+300 && asOf<4102444800);
   check(['ok','invalid','limited','unavailable'].includes(status) && Number.isSafeInteger(retryAfter));
   check(status==='limited' ? retryAfter>asOf && retryAfter<4102444800 : retryAfter===0);
@@ -93,4 +95,14 @@ export async function loadAuto(existing, get=read, now=seconds()) {
   }
   if (existing) return {...existing,failed:true};
   throw Error('No verified public GDELT aggregate');
+}
+
+// Only verified, public batches can populate the secondary Events table on the server edition.
+export function eventRows(result) {
+  if (!result) return [];
+  const slots=result.data.slots.filter(s=>s.events).reverse();
+  return slots.map(({batch,events})=>({
+    key:batch, modified:events.modified*1000, received:events.received*1000,
+    rows:events.rows, distinct:events.distinct
+  }));
 }

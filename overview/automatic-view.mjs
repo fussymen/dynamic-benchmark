@@ -1,4 +1,4 @@
-import {loadAuto, freshness} from './automatic.mjs';
+import {loadAuto, freshness, localLedger} from './automatic.mjs';
 import {compact} from './window.mjs';
 
 export {loadAuto};
@@ -19,7 +19,8 @@ export function renderAuto(panel, result, failed, t) {
   const header=add('div','');
   header.className='shared-heading';
   add('strong',t('自动汇总 · GDELT','Automatic counts · GDELT'),header);
-  add('span',t('GitHub Actions · 公开源','GitHub Actions · public feed'),header);
+  add('span',localLedger ? t('本站采集 · 同源只读','Site receiver · read only') :
+    t('GitHub Actions · 公开源','GitHub Actions · public feed'),header);
   if (!result) {
     if (failed) notice(t('自动汇总暂不可用或未通过校验。下方单独保留人工选定的历史批次。',
       'Automatic counts are unavailable or invalid. The separate reviewed archive follows below.'));
@@ -62,7 +63,10 @@ export function renderAuto(panel, result, failed, t) {
     notice(t('暂无双表完整批次，缺失不计作零。','No complete pair yet. Missing values are not zero.'));
     if (delayed) notice(t('汇总已超过 45 分钟。','Publication over 45 minutes old.'));
   }
-  add('p',t('公开源单独采集，计划每 20 分钟检查。两表按批内标识分别去重。未经过人工选批，不是私有后台状态或论文 DOC 检索，不进入题库或评分。',
+  add('p',localLedger ? t(
+    '后台持续采集，无需保持页面打开。最近 8 个时段按表、按批去重，每 5 分钟重读汇总。与人工选批、论文 DOC 检索分开，不计入题库或评分。',
+    'The receiver runs independently of visitors. Up to eight intervals, deduplicated per batch and table. This view rereads counts every five minutes. Separate from manual selection, DOC search, admission and scoring.') :
+    t('公开源单独采集，计划每 20 分钟检查。两表按批内标识分别去重。未经过人工选批，不是私有后台状态或论文 DOC 检索，不进入题库或评分。',
     'Checks the public source every 20 minutes as scheduled. Distinct counts are per table and batch. No manual selection, private receiver telemetry, DOC search, admission or scoring.'));
   const details=add('details','');
   details.open=!!expanded;

@@ -1,3 +1,4 @@
+import {localLedger,eventRows} from './automatic.mjs';
 /* This module shares the existing SPA and its cached /api/ responses. */
 const dialog = document.createElement('dialog');
 dialog.id = 'release-map';
@@ -278,8 +279,8 @@ function autoView() {
     t('正在核验公开汇总…','Verifying public counts…');
 }
 
-async function readAuto() {
-  if (autoPending || Date.now()-checkedAt<60000) return;
+async function readAuto(force=false) {
+  if (autoPending || (!force && Date.now()-checkedAt<60000)) return;
   autoPending=true;
   checkedAt=Date.now();
   try {
@@ -287,7 +288,16 @@ async function readAuto() {
     automatic=await automaticModule.loadAuto(automatic);
     autoFailed=false;
   } catch { autoFailed=true; }
-  finally { autoPending=false; autoView(); }
+  finally {
+    autoPending=false;
+    autoView();
+    if (localLedger) {
+      lastCheck=checkedAt;
+      ledger=eventRows(automatic);
+      error=autoFailed || automatic?.failed || automatic?.backup || automatic?.data.status!=='ok';
+      feedView();
+    }
+  }
 }
 
 function receiptView() {
@@ -302,7 +312,7 @@ function receiptView() {
   add('strong',t('人工选定的历史批次 · GDELT','Manually selected archive · GDELT'));
   if(receiptFailed || snapshot?.fallback){
     add('p',snapshot?t('最新摘要未通过校验或无法读取，保留上次验证的版本。','Latest receipt unavailable or invalid. Showing an earlier verified snapshot.'):
-      t('暂无可验证的采集快照。历史版本和浏览器监测可独立使用。','No verified receipt available. History and the browser monitor work independently.')).className='issue';
+      t('暂无可验证的采集快照。历史版本和输入监测可独立使用。','No verified receipt available. History and the input monitor work independently.')).className='issue';
   }
   if(!snapshot){
     if(!receiptFailed)add('p',t('正在核验摘要…','Verifying receipt…'));
@@ -358,15 +368,17 @@ async function readReceipt(){
 function feedView() {
   const stale=ledger.length && Date.now()-ledger[0].modified>45*60000;
   const text=pending?t('正在检查…','Checking…'):error?t('读取失败','Unavailable'):t('定期拉取','Periodic polling');
-  $('.map-feed').innerHTML='<b class="'+(error||stale?'issue':'')+'">'+t('本浏览器 · ','This browser · ')+'GDELT · '+text+(stale?t(' · 陈旧',' · stale'):'')+'</b> '+
+  $('.map-feed').innerHTML='<b class="'+(error||stale?'issue':'')+'">'+(localLedger?t('本站采集 · ','Site receiver · '):t('本浏览器 · ','This browser · '))+'GDELT · '+text+(stale?t(' · 陈旧',' · stale'):'')+'</b> '+
     '<button data-retry '+(pending?'disabled':'')+'>'+t('立即检查','Check now')+'</button> '+
     (lastCheck?clock(lastCheck)+' UTC':'')+'<p>'+
-    t('总览打开时每 5 分钟检查一次，仅统计外部事件。尚未审核，不会改变题库或评测。每批按 ID 去重，在当前浏览器最多保留 96 批；超过 45 分钟标为陈旧。源时间为文件修改时刻。','Checks every five minutes while open. Unreviewed external records never change the library or scores. Distinct IDs per batch, up to 96 editions in this browser. Stale after 45 minutes. Source time is file modification time.')+
+    (localLedger?t('此表仅展示上方已核验窗口内可用的 Events 批次。源时间为文件修改时刻，接收时间由后台记录。缺批与冲突见双表明细。','Available Events batches in the verified window above. Times show file modification and receiver ingestion. See both tables above for gaps and conflicts.'):
+    t('总览打开时每 5 分钟检查一次，仅统计外部事件。尚未审核，不会改变题库或评测。每批按 ID 去重，在当前浏览器最多保留 96 批；超过 45 分钟标为陈旧。源时间为文件修改时刻。','Checks every five minutes while open. Unreviewed external records never change the library or scores. Distinct IDs per batch, up to 96 editions in this browser. Stale after 45 minutes. Source time is file modification time.'))+
     ' <a href="https://www.gdeltproject.org/data.html" target="_blank" rel="noopener noreferrer">GDELT 2.0</a></p>'+
     (ledger.length?'<div class="map-table"><table><thead><tr><th>'+t('批号 UTC','Batch UTC')+'</th><th>'+t('源时间 UTC','Source UTC')+'</th><th>'+t('首次接收 UTC','Received UTC')+'</th><th>'+t('不同事件 ID','Distinct IDs')+'</th></tr></thead><tbody>'+
     ledger.map(r=>'<tr><td>'+r.key+'</td><td>'+clock(r.modified)+'</td><td>'+clock(r.received)+'</td><td>'+board.fmt(r.distinct)+'</td></tr>').join('')+'</tbody></table></div>':'');
 }
-async function poll() {
+async function poll(force=false) {
+  if(localLedger) return force && readAuto(true);
   if(pending)return;
   pending=true;
   lastCheck=Date.now();
@@ -418,7 +430,7 @@ dialog.addEventListener('click',e=>{
   if(d.detail)detail(d.detail);
   if(d.drill)closeMap(d.drill);
   if(d.save)download(d.save);
-  if(d.retry!==undefined)poll();
+  if(d.retry!==undefined)poll(true);
   if(d.feedLink!==undefined)$('.map-automatic').scrollIntoView({block:'start'});
 });
 function ready() {

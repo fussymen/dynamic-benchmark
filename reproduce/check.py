@@ -10,10 +10,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_SHA256 = "77a30cf471a6a54e90274fd4344fa33393b7bffd19ef7fc6d19c6956b85124e7"
 REQUIRED = {
-    "intake": ["test_intake.py", "test_window.py"],
+    "intake": ["test_intake.py", "test_window.py", "test_portal.py", "test_hosting.py"],
     "replay": ["test_snapshots.py"],
     "tests": ["overview.test.mjs", "receipt.test.mjs", "window.test.mjs", "showcase.test.mjs",
-              "showcase.academic.test.mjs"],
+              "showcase.academic.test.mjs", "receiver.test.mjs"],
     "reproduce": ["test_check.py", "test_demo.py"],
     "registry": ["test_registry.py"],
     "selection": ["tests/test_doc.py", "tests/test_intents.py", "tests/test_compare.py"],

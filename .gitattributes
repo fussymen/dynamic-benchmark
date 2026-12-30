@@ -2,3 +2,10 @@
 /data/static_bundle.json -text
 /statistics_report/examples/public-v1.json text eol=lf
 /research/snapshot.bib text eol=lf
+# prepare hashes the exact files copied into the minimal runtime.
+/registry/*.py text eol=lf
+/reproduce/*.py text eol=lf
+/replay/snapshots.py text eol=lf
+/replay/01.json text eol=lf
+/replay/02.json text eol=lf
+/replay/overview.json text eol=lf

@@ -44,6 +44,7 @@ class Reproduction(unittest.TestCase):
         self.assertEqual([r["path"] for r in kit["records"]], sorted(demo.KIT))
         for item in kit["records"]:
             data = (demo.ROOT / item["path"]).read_bytes()
+            self.assertNotIn(b"\r\n", data, item["path"])
             self.assertEqual(item["sha256"], sha256(data).hexdigest())
 
     def test_mismatched_golden_fails_closed(self):

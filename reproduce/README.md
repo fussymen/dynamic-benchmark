@@ -29,6 +29,8 @@ python -B -m reproduce check
 
 ## Minimal container
 
+The draft hashes the actual bytes in the runtime. Its text inputs are pinned to LF for Windows and Linux checkouts. A locally edited file or line-ending conversion changes the draft digest even when the example output is unchanged. Compare drafts from the same revision.
+
 The Docker build context allows only the named runtime, test and example files. The image contains no portal bundle or private database. The base is pinned by digest. Building requires access to it or a cached copy. The following commands run the demo as a non-root user without networking.
 
 ```sh

@@ -44,7 +44,17 @@ export function project({overview, points, leaderboard}) {
       };
     });
   }
-  return {releases, pooled, models};
+  // Global blocked totals and form-specific notes are different disclosures.
+  // Missing rows cannot be allocated to models or causes by subtraction.
+  const planned = pooled.reduce((s,r) => s + r.planned,0);
+  const returned = pooled.reduce((s,r) => s + r.returned,0);
+  const blocked = models.primary.every(m => Number.isSafeInteger(m.blocked) && m.blocked >= 0)
+    ? models.primary.reduce((s,m) => s + m.blocked,0) : null;
+  const metadata = {planned, returned, blocked_metadata:blocked,
+    gap_minus_metadata:blocked == null ? null : planned - returned - blocked};
+  pooled[1].documented = models.primary.some(m => m.filteredNews) ? 1 : null;
+  pooled[3].documented = models.primary.some(m => m.filteredA) ? 98 : null;
+  return {releases, pooled, models, metadata};
 }
 
 export async function load() {

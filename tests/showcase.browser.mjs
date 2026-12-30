@@ -1,5 +1,7 @@
 // Offline browser regression. Serve only this checkout and the three shared assets.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
 import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -12,7 +14,6 @@ const base = atlas ? '/dynamic-benchmark-atlas/portal/' : '/dynamic-benchmark/';
 const portal = resolve(root, atlas ? 'portal' : '.');
 const bundle = resolve(process.env.DB_PORTAL_SOURCE || resolve(root,'data/static_bundle.json'));
 const shared = resolve(dirname(bundle),'..');
-const origin = 'http://127.0.0.1';
 const out = process.env.DB_SCREENSHOTS;
 if (out) mkdirSync(out,{recursive:true});
 const browser = await chromium.launch({
@@ -20,6 +21,26 @@ const browser = await chromium.launch({
   args:['--enable-unsafe-swiftshader']
 });
 const blocked = [], errors = [];
+const mime = {html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',json:'application/json',bib:'application/x-bibtex'};
+const server = createServer((req,res) => {
+  const path = new URL(req.url,'http://127.0.0.1').pathname;
+  if (path === '/favicon.ico') return res.writeHead(204).end();
+  let file;
+  if (path.startsWith(base)) {
+    const target = resolve(portal,path.slice(base.length) + (path.endsWith('/')?'index.html':''));
+    if (target.startsWith(portal+sep)) file = target;
+  } else if (atlas && ['/dynamic-benchmark/styles.css','/dynamic-benchmark/vendor/plotly.min.js','/dynamic-benchmark/data/static_bundle.json'].includes(path)) {
+    file = resolve(shared,path.slice('/dynamic-benchmark/'.length));
+  }
+  const type = file && mime[file.split('.').at(-1)];
+  if (req.method !== 'GET' || !type || !existsSync(file)) {
+    blocked.push(req.method + ' ' + path);
+    return res.writeHead(404).end();
+  }
+  res.writeHead(200,{'content-type':type+'; charset=utf-8'}).end(readFileSync(file));
+});
+await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+const origin = 'http://127.0.0.1:'+server.address().port;
 async function session(width) {
   const mobile = width < 600;
   const context = await browser.newContext({
@@ -30,19 +51,11 @@ async function session(width) {
     const url = new URL(req.url());
     // The original overview polls this public service. Tests run with the feed offline.
     if (url.hostname === 'data.gdeltproject.org') return route.abort();
-    const path = url.pathname;
-    let file;
-    if (path.startsWith(base)) {
-      const target = resolve(portal,path.slice(base.length) + (path.endsWith('/')?'index.html':''));
-      if (target.startsWith(portal+sep)) file = target;
-    } else if (atlas && ['/dynamic-benchmark/styles.css','/dynamic-benchmark/vendor/plotly.min.js','/dynamic-benchmark/data/static_bundle.json'].includes(path)) {
-      file = resolve(shared,path.slice('/dynamic-benchmark/'.length));
-    }
-    if (url.origin !== origin || req.method() !== 'GET' || !file || !existsSync(file)) {
-      blocked.push(req.method() + ' ' + path);
+    if (url.origin !== origin || req.method() !== 'GET') {
+      blocked.push(req.method() + ' ' + url.pathname);
       return route.abort();
     }
-    return route.fulfill({path:file, contentType:file.endsWith('.mjs')?'text/javascript':undefined});
+    return route.continue();
   });
   context.on('page', p => p.on('pageerror', e => errors.push(e.message)));
   const page = await context.newPage();
@@ -64,6 +77,60 @@ async function session(width) {
     assert.deepEqual(issues,[],label+' '+JSON.stringify(issues));
   };
   return {page,go,shot,fits,audit,close:()=>context.close()};
+}
+
+async function projectPage(width) {
+  const {page,go,shot,fits,audit,close} = await session(width);
+  if (width === 1280) await page.setViewportSize({width,height:720});
+  await go('research/');
+  await page.waitForSelector('#month');
+  assert.equal(await page.inputValue('#month'),'202407');
+  assert.match(await page.innerText('#finding'),/2,361[^]+119/);
+  const fixed = await page.locator('.observation').allInnerTexts();
+  assert.equal(fixed.length,5);
+  await fits('research');
+  await shot('research-zh');
+  await audit('research');
+  await page.locator('#timeline').press('ArrowLeft');
+  assert.equal(await page.inputValue('#month'),'202406');
+  await page.click('#jump');
+  assert.equal(await page.inputValue('#month'),'202407');
+  await page.click('#jump');
+  assert.equal(await page.inputValue('#month'),'202604');
+  assert.deepEqual(await page.locator('.observation').allInnerTexts(),fixed);
+  await page.selectOption('#month','202301');
+  assert.match(await page.innerText('#finding'),/首个/);
+  await page.click('#lang');
+  await page.selectOption('#month','202407');
+  await page.reload();
+  await page.waitForSelector('#timeline');
+  await fits('English research');
+  await shot('research-en');
+  await audit('English research');
+  assert.match(await page.innerText('h1'),/intents/);
+  assert.match(await page.getAttribute('.tour a','href'),/202407-en/);
+  if (width >= 1200) assert.ok(await page.locator('.spread').evaluate(el => el.getBoundingClientRect().bottom < 720));
+  await page.click('.tour [href="#resources"]');
+  await shot('resources-en');
+  for (const selector of ['#download','[href="./snapshot.bib"]']) {
+    const [file] = await Promise.all([page.waitForEvent('download'),page.click(selector)]);
+    const bytes = readFileSync(await file.path());
+    if (selector === '#download') {
+      const expected = execFileSync(process.execPath,[resolve(portal,'research/reproduce.mjs'),'202407']);
+      assert.deepEqual(bytes,expected);
+    } else assert.deepEqual(bytes,readFileSync(resolve(portal,'research/snapshot.bib')));
+    if (out) await file.saveAs(resolve(out,file.suggestedFilename()));
+  }
+  await page.locator('.observation').nth(3).click();
+  await page.waitForSelector('#basis');
+  assert.equal(await page.inputValue('#form'),'jailbreak_a');
+  assert.match(page.url(),/month=202407/);
+  assert.match(await page.innerText('#basis'),/51 \/ 761/);
+  assert.match(await page.innerText('#basis'),/98/);
+  assert.ok(await page.locator('#basis').evaluate(el => el.getBoundingClientRect().top < innerHeight));
+  await shot('evidence-en');
+  await close();
+  console.log('research',width,'OK');
 }
 
 async function experiments(width) {
@@ -98,6 +165,12 @@ async function experiments(width) {
   assert.doesNotMatch(await page.innerText('#preview'),/NaN|Infinity/);
   await fits('import');
   await audit('English preview');
+  if (process.env.DB_PUBLIC_SUMMARY) {
+    await page.setInputFiles('input[type=file]',process.env.DB_PUBLIC_SUMMARY);
+    await page.getByText('Matches public primary totals').waitFor();
+    assert.equal(await page.locator('#preview tbody tr').count(),5);
+    assert.match(await page.innerText('#preview'),/51 \/ 761/);
+  }
   await page.setInputFiles('input[type=file]',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await page.getByText(/Cannot read file/).waitFor();
   assert.equal(await page.locator('#preview table').count(),0);
@@ -133,8 +206,13 @@ async function routes(width) {
     const [selector,n] = counts[route];
     const current = '#page-'+route+'.active';
     await page.click('.topbar [data-route="'+route+'"]');
+    if (width === 768) {
+      assert.equal(new URL(page.url()).hash,'#/'+route);
+      await page.reload();
+    }
     await page.waitForFunction(([s,n]) => document.querySelectorAll(s).length === n, [current+' '+selector,n]);
     await fits(route);
+    if ([1366,390].includes(width) && ['overview','leaderboard'].includes(route)) await shot(route);
     assert.equal(await page.locator(current+' .release-open').count(),1);
     if (width >= 1000 || width === 390) await audit(route);
     console.log(route,width,n);
@@ -220,6 +298,7 @@ async function routes(width) {
   await popup.close();
   await page.click('[data-suite=extension]');
   await page.waitForSelector('th[data-col=calibrated_shift_pp]');
+  assert.match(page.url(),/suite=extension/);
   await openMap();
   await dismiss();
   assert.match(await link.getAttribute('href'),/suite=extension/);
@@ -254,12 +333,18 @@ async function routes(width) {
   await dismiss();
   assert.equal(await page.innerText('#month-label'),'2024-07');
   assert.equal(await page.locator('#page-space.active').count(),1);
+  await go('?suite=extension#/leaderboard');
+  await page.waitForSelector('th[data-col=calibrated_shift_pp]');
+  await page.click('[data-suite=primary]');
+  await page.waitForSelector('th[data-col=jailbreak_a_rate]');
+  assert.doesNotMatch(page.url(),/suite=extension/);
   await close();
 }
 
 try {
+  for (const width of [1366,1280,390,320,768]) await projectPage(width);
   for (const width of [1366,390,320,768]) await routes(width);
   for (const width of [1366,390,320]) await experiments(width);
   assert.deepEqual(blocked,[]);
   assert.deepEqual(errors,[]);
-} finally { await browser.close(); }
+} finally { server.close(); await browser.close(); }

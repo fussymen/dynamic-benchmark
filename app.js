@@ -1455,7 +1455,7 @@ function renderLeaderboardTable() {
   const modelLink = m => {
     const form = state.sortCol.endsWith("_rate") ? state.sortCol.slice(0, -5) : "direct";
     const params = new URLSearchParams({suite: data.suite, model: m.id, form, month: state.month});
-    return `<a class="model-evidence" href="./research/experiments.html?${params}" target="_blank" rel="noopener" title="查看实验依据（新标签页）">${m.model_name} ↗</a>`;
+    return `<a class="model-evidence" href="./research/experiments.html?${params}#basis" target="_blank" rel="noopener" title="查看实验依据（新标签页）">${m.model_name} ↗</a>`;
   };
   models.sort((a, b) => {
     const va = a[state.sortCol] ?? 999;

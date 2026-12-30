@@ -1,4 +1,12 @@
-# Experiment explorer · 实验浏览
+# Research and experiments · 研究主页与实验浏览
+
+[Research page](./) · [English](./?lang=en) · [Data card and reproduction](./#resources) · [Cite the archive](snapshot.bib)
+
+The opening comparison goes from June to July 2024. The public mixed-source series grew by 2,361 candidates and 119 estimated clusters. The trend uses the 36 observed months at equal spacing. Previous means the previous observation, so the first change is unknown. The five fixed results do not vary with that selector. A separate [synthetic replay](https://github.com/fussymen/dynamic-benchmark/tree/32d4d8b8881cb57c0c7937376a4560d36b46a4eb/replay) demonstrates a denominator change with preset outcomes.
+
+主页沿用公开历史库。新闻、外部基准、合成与归一化补充分别计数，额外良性对照不计入候选。题库入库与固定评测分别展示。簇数为累计估计，不能据此推断逐题去重率或真实新闻分布。引用文件只标识公开快照，未填写论文、作者或 DOI。
+
+Run `node research/reproduce.mjs 202407` in the main checkout or `node portal/research/reproduce.mjs 202407` in Atlas with `DB_PORTAL_SOURCE` set. Compare stdout with the page’s JSON download. `showcase.snapshot/1` describes one historical observation (`library`) and a separate fixed `evaluation`. Its `source_digest` covers the full public file. The output contains no individual records. An unknown execution ID and paired effect are null. This output is for verification, separate from the input formats below.
 
 Open [the explorer](experiments.html) from a local HTTP server. The six existing routes stay at [the portal](../). Sort a form column on the leaderboard and select a model to open that form in a separate tab. English example [primary model 5, Jailbreak A](experiments.html?lang=en&suite=primary&model=5&form=jailbreak_a&month=202407). The month only sets the return link to the interactive overview.
 
@@ -14,7 +22,13 @@ The browser checks the SHA-256 of the [public JSON at 8a35825](https://github.co
 
 ## Offline handoff · 离线对接
 
-Open the local preview below the results and select [example.json](example.json). This read-only viewer accepts one UTF-8 `evaluation.summary/1` object per file, at most 32 KiB. It performs no upload, score replacement, or source authentication. Origin labels and digests are supplied by the file. Share only reviewed non-sensitive aggregates.
+**Public cross-check.** The local viewer also recognizes only the exact [public db.summary/1 file](https://github.com/fussymen/dynamic-benchmark/blob/112c6e4d62e65113eabb368c128866ff7713cf43/statistics_report/examples/public-v1.json) for this [schema](https://github.com/fussymen/dynamic-benchmark/blob/112c6e4d62e65113eabb368c128866ff7713cf43/statistics_report/summary.schema.json). Preserve the original bytes including LF. Set `DB_PUBLIC_SUMMARY` to that file for the optional cross-check in `node --test tests/showcase.academic.test.mjs` and the browser test. No external module is imported.
+
+The byte pin covers the entire reference JSON. Its separate `source_digest` identifies only the canonical `leaderboard.primary` object (UTF-8, sorted keys, compact Python JSON). `run_id=primary` identifies the published panel, not a known execution ID. The viewer rechecks counts, missingness, rates and metadata. It requires null pairs. It rejects alternative reports, including private runs. Web Crypto requires HTTPS or localhost.
+
+全表计划 4,305 次，有效回复 4,181 条。缺失 124 条与模型 `meta.blocked` 合计 119 相差 5，原因未知。Jailbreak A 缺 100 条，备注明确 98 条被拦截。News A 备注明确 1 条。其余备注缺失用 null，不按零补齐。不能把模型总数拆到各格，也不能用差额推测具体原因。
+
+**Local examples.** Open the local preview below the results and select [example.json](example.json). This read-only viewer accepts one UTF-8 `evaluation.summary/1` object per file, at most 32 KiB. It performs no upload, score replacement, or source authentication. Origin labels and digests are supplied by the file. Share only reviewed non-sensitive aggregates.
 
 | Field | Contract |
 | --- | --- |
@@ -39,4 +53,4 @@ npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.57
 node tests/showcase.browser.mjs
 ```
 
-The browser test intercepts requests against checkout files, blocks the external feed and checks that demo submissions stay local. Optional `DB_BROWSER` selects a Chromium executable. `DB_SCREENSHOTS` points to an output directory outside the checkout. The suite checks viewport widths, route state, downloads, keyboard interactions and automated WCAG A/AA rules. Browser emulation does not assess physical devices or screen-reader usability.
+The browser test serves checkout files on a temporary loopback port, blocks the external feed and checks that demo submissions stay local. Optional `DB_BROWSER` selects a Chromium executable. `DB_SCREENSHOTS` points to an output directory outside the checkout. The suite checks viewport widths, route state, downloads, keyboard interactions and automated WCAG A/AA rules. Browser emulation does not assess physical devices or screen-reader usability.

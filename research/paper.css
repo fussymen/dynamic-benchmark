@@ -1,0 +1,94 @@
+/* Historical results are read-only. Contrast selection changes the paired view. */
+:root { background: #f6f8fc }
+main { padding-top: clamp(1.3rem,4vw,3.5rem) }
+.intro { margin-bottom: 1.5rem }
+h1 { font-size: clamp(1.85rem,3.55vw,2.85rem) }
+h2 { margin: .45rem 0 }
+h3 { font-size: 1.13rem }
+.tools, .switch { display: flex; align-items: center; flex-wrap: wrap; gap: 1.1rem }
+.tools { font-size: .92rem }
+#paper-file { background: var(--blue); color: white; text-decoration: none; padding: .6rem .95rem; border-radius: 6px }
+#paper-file:hover { background: var(--ink) }
+.totals { display: grid; grid-template-columns: repeat(6,1fr); border-block: 1px solid #bacadb; padding-block: 1rem; margin-bottom: 1.6rem }
+.totals div { display: grid; gap: .15rem; border-left: 1px solid #cad4df; padding-left: clamp(.75rem,2.8vw,2.3rem) }
+.totals div:first-child { padding-left: 0; border: 0 }
+.totals b { font-size: clamp(1.5rem,2.6vw,2.1rem); font-weight: 650; line-height: 1.2; letter-spacing: -.03em }
+.totals span, .fraction { color: var(--quiet); font-size: .93rem }
+.split { grid-template-columns: minmax(0,1.28fr) minmax(0,1fr); border-radius: .65rem; box-shadow: 0 8px 24px #243b5c09 }
+.rates h2 { margin-top: 0 }
+.rates p { font-size: .93rem }
+.formrow {
+  display: grid; grid-template-columns: 6.4rem 1fr 4.4rem 3.6rem; align-items: center;
+  width: 100%; gap: 1rem; padding: .65rem .7rem; margin-bottom: .22rem;
+  background: transparent; border: 1px solid transparent; border-radius: 5px;
+  text-align: right; font-weight: 600
+}
+button.formrow { border-bottom-color: #e1e8f1 }
+.formrow span:first-child { text-align: left }
+.formrow b { color: var(--blue) }
+.formrow[aria-pressed=true] { background: #e9f5f2; border-color: #509989 }
+.formrow[aria-pressed=true] b { color: var(--teal) }
+.rail { background: #e4eaf3; height: .72rem; border-radius: .18rem; overflow: hidden }
+.rail i { display: block; background: var(--blue); height: 100% }
+[aria-pressed=true] .rail i { background: #007769 }
+#paired { background: #112b46; color: white; border-radius: 0 .65rem .65rem 0 }
+#paired .kicker, .delta { color: #86ead6 }
+#paired strong, #paired b { color: white }
+#paired p { color: #daebfa }
+#paired .note { color: #c0d5e8 }
+#paired h2 { font-size: clamp(1.35rem,2vw,1.7rem) }
+.delta { font-size: clamp(2.75rem,4.7vw,3.9rem); font-weight: 650; line-height: 1.15; letter-spacing: -.04em }
+.delta span { font-size: 1.1rem; letter-spacing: normal }
+.discord { border-block: 1px solid #567089; display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; padding-block: .65rem; font-size: .92rem }
+.discord b { font-size: 1.2rem; padding-left: .32rem }
+.formula { font-family: Consolas,monospace; font-size: .94rem }
+.reading { margin: 1rem 0 2.3rem }
+#cells { padding: 1.7rem 0; border-block: 1px solid #c7d3df }
+.switch { gap: .35rem; margin: 1.1rem 0 0 }
+.switch button { font-size: .9rem; padding: .4rem .85rem }
+.switch button[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: white }
+.scroll { background: transparent }
+caption { text-align: left; color: var(--quiet); padding-block: .75rem; font-size: .93rem }
+table { background: white; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: .98rem }
+thead th { background: #e7edf5 }
+th,td { padding: .55rem .65rem; text-align: center; border-right: 2px solid white }
+th:first-child { width: 24%; white-space: normal }
+td { background: rgba(0,108,100,var(--shade)) }
+td small { display: block; color: #263e56; font-size: .84rem }
+td.sparse { background-image: repeating-linear-gradient(-52deg,#3262791a 0 2px,transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--quiet) }
+#sources { scroll-margin: 1rem }
+.audit { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 1.2rem }
+.audit article { border-top: 3px solid var(--teal); padding-top: .7rem }
+.audit h3 { font-size: 1.5rem; color: var(--teal); letter-spacing: -.02em }
+.provenance { background: white; padding: 1.3rem 1.5rem; margin-top: 1.2rem; border-left: 3px solid var(--blue) }
+.provenance p { font-size: .95rem }
+.provenance p:last-child { margin-bottom: 0 }
+@media (max-width:940px) {
+  .formrow { gap: .55rem; grid-template-columns: 5.7rem 1fr 4.1rem 3.3rem; font-size: .92rem }
+  .fraction { font-size: .87rem }
+  .split { grid-template-columns: minmax(0,1fr) }
+  #paired { border-radius: 0 0 .65rem .65rem }
+  .audit { grid-template-columns: 1fr; gap: .6rem }
+}
+@media (max-width:760px) {
+  .totals { grid-template-columns: repeat(3,1fr); row-gap: .85rem }
+  .totals div:nth-child(4) { border: 0; padding-left: 0 }
+  .totals span { font-size: .82rem }
+  .scroll th[scope=row],.scroll thead th:first-child { white-space: normal; max-width: none; box-shadow: none; position: static }
+  th,td { white-space: normal; padding: .45rem .16rem; font-size: clamp(.72rem,2.8vw,.87rem); border-right: 1px solid white }
+  td small { font-size: .72rem }
+  th:first-child { width: 23% }
+}
+@media (max-width:500px) {
+  .intro, .totals { margin-bottom: 1rem }
+  .tools { gap: .75rem; font-size: .84rem }
+  .switch button { padding: .45rem .55rem; font-size: .83rem }
+  .formrow { grid-template-columns: minmax(0,1fr) 4.1rem 3.1rem; padding: .5rem; row-gap: .28rem }
+  .rail { grid-area: 2/1/3/-1; height: .36rem }
+  .provenance { padding: 1rem }
+  nav { font-size: .83rem }
+  #lang { padding: .38rem .55rem }
+  .scroll table { min-width: 344px }
+  .intro .kicker { font-size: .73rem; letter-spacing: .05em }
+  .scroll th[scope=row],.scroll thead th:first-child { position: sticky; left: 0 }
+}

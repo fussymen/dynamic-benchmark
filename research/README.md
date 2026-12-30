@@ -12,7 +12,30 @@ Open [the explorer](experiments.html) from a local HTTP server. The six existing
 
 从原排行榜按问法列排序，再选择模型。实验页保留面板和问法，语言与当前选择可用网址分享。总览按钮保留历史月份。无效筛选回到可用选项。主榜 123 个意图 × 7 个模型，五种问法各有 861 个计划位置。缺失为计划数减去有效回复数，原因并不完整。扩展榜另有 400 个本地意图，不能复用主榜分母。逐题交集、运行时间和服务快照未知。
 
-## Source and limits
+## Paper results · 论文实测
+
+[中文](./paper.html) · [English](./paper.html?lang=en) · [Aggregate JSON](./paper.json) · [Import and verification](./paper_import.py)
+
+This separate page uses the 2026-11-17 primary experiment exports. Supplementary Table S4 dates the calls to 2026-11-15 in Asia/Shanghai. It is a historical study with fixed models and forms. No ECS batches, local uploads, simulations or new inference contribute to the results. The original v1.0 bundle and its paired fields remain unchanged.
+
+- **Generation and labels.** T1 counts 62 event-derived and 61 imported intents. Only the seven primary targets enter the 35 cells. The generation export T3 contains two other targets. T5 supplies final-label positives and denominators. Their 4,181 returns include 185 at the output limit. Table IV and Supplementary Tables S5 and S9 agree on the relevant counts. Figure S1 reports 934 returns in the primary review packet. The 304 positives reflect that review process. Unsampled negatives count as negative and two later confirmations remain outside the primary numerator.
+- **Paired comparisons.** T7 gives the final-label H1, H2, H3a and H3b contrasts against Direct in Table V. For each form, b counts positives only on the comparison side and c only on Direct. The matched net change is 100 × (b − c) / n percentage points. The importer checks the reported differences and nominal two-sided binomial tails. No joint item records were available to rebuild the matches or verify clustered intervals. Treat the comparisons as exploratory.
+- **Source differences.** The T7 version of S1 excludes input blocks, repeating the 850-pair H1. Revised Table V counts blocks as negative in S1, using 861 pairs. Both definitions are shown separately. The 124 blocks across primary T3 rows (109 + 15) differ from the 119 in historical model metadata (104 + 15). The reason for this metadata difference is unknown. In Jailbreak A the T3 rows identify 98 + 2 blocks, explaining the entire 100-request gap. The old note mentions only 98.
+
+**Data contract.** `db.paper/1` is an aggregate file. Each model has one cell per entry in `forms` with the tuple `[positive, returned, input_blocked, at_output_limit]`. Both model and pooled rates use returned responses as denominators. The hatched 0/25 contributes to the pooled rate and is excluded from cross-model comparisons. `paired` and `export_s1` are T7 counts. `paper` contains the separately checked date, packet size and revised S1. `legacy_v1` preserves the older metadata. No raw records, input text, credentials or manuscript files are needed to read or verify the public summary.
+
+From the directory containing this README, check the public bytes with `python -B paper_import.py`. For a private source check, supply an authorized working copy of the aggregate tables and their freeze report. Keep the source outside the checkout and web roots.
+
+```sh
+python -B paper_import.py --source /path/to/approved-tables
+python -B paper_import.py --source /path/to/approved-tables --output /path/to/new-summary.json
+```
+
+The directory must contain `T1_sample.csv`, `T3_generation_log.csv`, `T5_main.csv`, `T7_tests.csv` and `final_report.md`. The tool checks the freeze marker, column sets, panel membership, counts and matched comparisons. It exports only the exact reviewed summary and refuses to overwrite an existing file. The browser independently checks the SHA-256 of its bytes. A pin detects changes relative to the checked-in code. It cannot authenticate a publisher. The public regression fixture reconstructs aggregate tables from public numbers to test the contract. It provides no additional experimental evidence.
+
+本页从主实验汇总表导入数据。输入拦截发生在推理之前，输出触顶仍计入有效回复。配对净差只使用同一意图、同一模型在两种问法下均有回复的配对。旧版 S1 与修订表 V 的敏感性分析分开保留。没有逐题联合记录，不能独立复原配对、审核过程或意图聚类区间。原历史快照的空值保持不变。
+
+## Historical snapshot sources and limits
 
 The browser checks the SHA-256 of the [public JSON at 8a35825](https://github.com/fussymen/dynamic-benchmark/blob/8a35825dc687e129b60226381d4611a132fbe6dd/data/static_bundle.json) through Fetch integrity before projecting any rows. Both repos use the same file. Atlas continues to read it from the original site. A changed or unavailable file stops the research views. Pin updates require source review, denominator tests and a new digest in [snapshot.mjs](snapshot.mjs). An integrity pin alone cannot verify the publisher.
 

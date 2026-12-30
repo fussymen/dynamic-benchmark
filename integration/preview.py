@@ -12,7 +12,7 @@ TYPES = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascrip
 def assets():
     paths = [ROOT / name for name in ("app.js", "index.html", "styles.css", "static_api_shim.js",
                                       "vendor/plotly.min.js", "data/static_bundle.json",
-                                      "research/example.json")]
+                                      "research/example.json", "research/paper.json")]
     for folder in ("overview", "research"):
         paths.extend(p for p in (ROOT / folder).iterdir() if p.suffix in TYPES and p.suffix != ".json")
     paths.extend((ROOT / "overview/receipts").glob("*.json"))

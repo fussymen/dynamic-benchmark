@@ -1,5 +1,7 @@
 # DynamicBenchmark · 动态安全评测
 
+[论文主实验结果](research/paper.html) · [英文](research/paper.html?lang=en) · [来源与核对方法](research/README.md)
+
 [原站](https://fussymen.github.io/dynamic-benchmark/) · [完整门户集成预览](https://fussymen.github.io/dynamic-benchmark-atlas/portal/) · [English](README.md)
 
 **库里增加的题目，覆盖了多少新的独立意图？** 公开快照从 2024 年 6 月到 7 月净增 2,361 条候选，意图簇净增 119 个。相近表述可能被归为同一簇。累计簇数的变化也会受到筛选规则的影响。

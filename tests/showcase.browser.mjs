@@ -84,6 +84,7 @@ async function projectPage(width) {
   if (width === 1280) await page.setViewportSize({width,height:720});
   await go('research/');
   await page.waitForSelector('#month');
+  assert.match(await page.getAttribute('.paper-link','href'),/paper\.html\?lang=zh/);
   assert.equal(await page.inputValue('#month'),'202407');
   assert.match(await page.innerText('#finding'),/2,361[^]+119/);
   const fixed = await page.locator('.observation').allInnerTexts();
@@ -137,6 +138,7 @@ async function experiments(width) {
   const {page,go,shot,audit,fits,close} = await session(width);
   await go('research/experiments.html');
   await page.waitForSelector('#basis');
+  assert.match(await page.getAttribute('.paper-link','href'),/paper\.html\?lang=zh/);
   await fits('experiments');
   await shot('experiments-zh');
   await audit('experiments');
@@ -193,6 +195,46 @@ async function experiments(width) {
   console.log('experiments',width,'OK');
 }
 
+async function paperPage(width) {
+  const {page,go,shot,audit,fits,close} = await session(width);
+  await go('research/paper.html');
+  await page.waitForSelector('#paired');
+  assert.match(await page.innerText('#paired'),/850/);
+  assert.match(await page.innerText('.delta'),/\+2\.24/);
+  assert.equal(await page.locator('#cells td').count(),35);
+  assert.match(await page.innerText('td.sparse'),/0\/25/);
+  assert.match(await page.innerText('#sources'),/124 .*119/);
+  await fits('paper');
+  await shot('paper-zh');
+  await audit('paper');
+  await page.click('[data-compare=jailbreak_a]');
+  assert.match(await page.innerText('#paired'),/760/);
+  assert.match(await page.innerText('.delta'),/\+6\.18/);
+  await page.click('[data-mode=blocked]');
+  assert.match(await page.innerText('td.sparse'),/98\/123/);
+  await page.click('#lang');
+  await page.reload();
+  await page.waitForSelector('#paired');
+  assert.equal(await page.getAttribute('html','lang'),'en');
+  assert.match(await page.innerText('#paired'),/760/);
+  assert.match(await page.innerText('td.sparse'),/98\/123/);
+  await fits('English paper');
+  await shot('paper-en');
+  await audit('English paper');
+  await page.click('[data-mode=limit]');
+  assert.match(await page.innerText('#cells tbody'),/67\/123/);
+  const [file] = await Promise.all([page.waitForEvent('download'),page.click('#paper-file')]);
+  assert.deepEqual(readFileSync(await file.path()),readFileSync(resolve(portal,'research/paper.json')));
+  if (width===390) {
+    await page.route('**/paper.json',route=>route.fulfill({status:200,body:'{"version":0}'}));
+    await page.reload();
+    await page.waitForSelector('main [role=alert]');
+    assert.equal(await page.locator('#paired').count(),0);
+  }
+  await close();
+  console.log('paper',width,'OK');
+}
+
 async function download(page, kind) {
   const [file] = await Promise.all([page.waitForEvent('download'),page.click('[data-save="'+kind+'"]')]);
   const bytes = readFileSync(await file.path());
@@ -223,6 +265,7 @@ async function routes(width) {
     }
     await page.waitForFunction(([s,n]) => document.querySelectorAll(s).length === n, [current+' '+selector,n]);
     await fits(route);
+    if (route==='overview') assert.ok(await page.locator('.release-access [href="./research/paper.html"]').isVisible());
     if ([1366,390].includes(width) && ['overview','leaderboard'].includes(route)) await shot(route);
     assert.equal(await page.locator(current+' .release-open').count(),1);
     if (width >= 1000 || width === 390) await audit(route);
@@ -368,6 +411,7 @@ async function routes(width) {
 }
 
 try {
+  for (const width of [1366,390,320,768]) await paperPage(width);
   for (const width of [1366,1280,390,320,768]) await projectPage(width);
   for (const width of [1366,390,320,768]) await routes(width);
   for (const width of [1366,390,320]) await experiments(width);

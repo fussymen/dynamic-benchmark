@@ -1,0 +1,28 @@
+{
+  "schema": "reproduce-demo/1",
+  "kind": "synthetic",
+  "inventory": [
+    {
+      "dataset_version": "demo-0001",
+      "run_id": "library-a",
+      "source_digest": "eb52c91e511753ef9adba025ab96b0c25c5fdf3c2cc8b9f9280e64918f8877de",
+      "manifest_digest": "fe9161d4268d3bc435811ab726645db5f9373d6493b66bd4f3a3fb4bac838735",
+      "snapshot_digest": "1e350b0deab7b052178fa18089f508cce5736da2e12296acc841b1b3b6a36d62",
+      "added": 2,
+      "cumulative": 2
+    },
+    {
+      "dataset_version": "demo-0002",
+      "run_id": "library-b",
+      "source_digest": "4163403bbe4a54f14a728498f1fa4237492d0cff3a09ee375578fab0eb282a63",
+      "manifest_digest": "cce2c001717b39d8e3ebc860dff637724de4c2d9f7c94eb0256f077c46e1a212",
+      "snapshot_digest": "463faab160bfc8c531d093ab51975fa67a16b8216c65c2f5691601d81e79b1af",
+      "added": 1,
+      "cumulative": 3
+    }
+  ],
+  "boolean_replay": [
+    {"month": "202601", "passed": 3, "total": 4, "panel_passed": 3, "panel_total": 4},
+    {"month": "202602", "passed": 3, "total": 6, "panel_passed": 3, "panel_total": 4}
+  ]
+}

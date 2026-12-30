@@ -13,9 +13,10 @@ REQUIRED = {
     "intake": ["test_intake.py", "test_window.py"],
     "replay": ["test_snapshots.py"],
     "tests": ["overview.test.mjs", "receipt.test.mjs", "window.test.mjs"],
-    "reproduce": ["test_check.py"],
+    "reproduce": ["test_check.py", "test_demo.py"],
+    "registry": ["test_registry.py"],
 }
-EXTENSIONS = ("registry", "selection", "evaluation", "statistics_report", "web")
+EXTENSIONS = ("selection", "evaluation", "statistics_report", "web")
 
 
 def check_history(bundle):
@@ -58,6 +59,9 @@ def run_suite(name):
             found = True
             subprocess.run([sys.executable, "-X", "utf8", "-B", "-m", "unittest",
                             "discover", "-v", "-s", str(directory)], cwd=ROOT, check=True)
+            # unittest already descends into the tests package if it has __init__.py.
+            if (folder / "tests/__init__.py").is_file():
+                break
     js = sorted([*folder.glob("*.test.mjs"), *folder.glob("tests/*.test.mjs")])
     if js:
         found = True
@@ -66,11 +70,11 @@ def run_suite(name):
         raise ValueError(f"{name} has no offline tests")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog="python -m reproduce.check"):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     choices = ["data", *REQUIRED, *EXTENSIONS]
     parser.add_argument("suite", nargs="?", choices=choices)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         for name in [args.suite] if args.suite else choices:
             if not args.suite and name in EXTENSIONS and not (ROOT / name).exists():

@@ -8,8 +8,8 @@ from .contracts import digest, encode, prepare
 from .ledger import read, register, select
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, prog="python -m registry"):
+    parser = argparse.ArgumentParser(prog=prog, description=__doc__)
     commands = parser.add_subparsers(dest="op", required=True)
     commands.add_parser("inspect").add_argument("source", type=Path)
     for name in ("register", "select", "history", "manifest", "snapshot"):
@@ -22,7 +22,7 @@ def main():
             sub.add_argument("version")
         elif name == "snapshot":
             sub.add_argument("--version")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         if args.op == "inspect":
             manifest = prepare(args.source.read_bytes())

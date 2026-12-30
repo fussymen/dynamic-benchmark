@@ -26,3 +26,16 @@ jobs:
           package-manager-cache: false
       - name: Check intake, replay, portal, frozen data and installed modules
         run: python3 -X utf8 -B -m reproduce.check
+      - name: Compare the offline image with the local demo and runtime manifest
+        shell: bash
+        run: |
+          docker build --network=none -t offline-demo .
+          flags=(--rm --network=none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=32m
+                 --cap-drop=ALL --security-opt=no-new-privileges)
+          for mode in demo prepare; do
+            python3 -X utf8 -B -m reproduce "$mode" > "$RUNNER_TEMP/local.json"
+            docker run "${flags[@]}" offline-demo "$mode" > "$RUNNER_TEMP/image.json"
+            cmp "$RUNNER_TEMP/local.json" "$RUNNER_TEMP/image.json"
+            sha256sum "$RUNNER_TEMP/image.json"
+          done
+          docker run "${flags[@]}" offline-demo check registry

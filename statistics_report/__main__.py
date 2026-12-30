@@ -13,7 +13,7 @@ from .snapshot import public_snapshot
 def main():
     parser = argparse.ArgumentParser(description="Generate an offline aggregate audit.")
     modes = parser.add_subparsers(dest="mode", required=True)
-    for name in ("snapshot", "demo", "analyze", "export"):
+    for name in ("snapshot", "blocks", "demo", "analyze", "export"):
         mode = modes.add_parser(name)
         if name in ("analyze", "export"):
             mode.add_argument("outcomes", type=Path)
@@ -22,13 +22,17 @@ def main():
     try:
         if args.mode == "snapshot":
             doc = public_snapshot()
+        elif args.mode == "blocks":
+            from .blocks import block_audit
+
+            doc = block_audit()
         elif args.mode == "demo":
             doc = analyze(synthetic(), web=True)
         else:
             require(not args.output.resolve().is_relative_to(Path(__file__).resolve().parents[1]))
             doc = analyze(read(args.outcomes), web=args.mode == "export")
         rendered = (
-            json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2, sort_keys=True) + "\n"
+            json.dumps(doc, ensure_ascii=False, allow_nan=False, indent=2, sort_keys=args.mode != "blocks") + "\n"
         )
         if args.output:
             with args.output.open("xb") as stream:

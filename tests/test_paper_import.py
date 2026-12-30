@@ -88,6 +88,9 @@ class ImportTests(unittest.TestCase):
     def test_edited_aggregate_rejected(self):
         for name, field, value in (
             ("T3_generation_log", "n_ok", 122),
+            ("T3_generation_log", "n_error", 1),
+            ("T3_generation_log", "n_api_blocked", 1),
+            ("T5_main", "n_api_blocked", 1),
             ("T5_main", "label_rule", "liberal"),
             ("T5_main", "n", 122),
             ("T7_tests", "n_pairs_or_n", 840),
@@ -100,6 +103,15 @@ class ImportTests(unittest.TestCase):
                 self.build()
             row[field] = original
         (self.folder / "final_report.md").write_text("wrong version", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_missing_direct_blocks_cannot_silently_recreate_legacy_metadata(self):
+        for name in ("T3_generation_log", "T5_main"):
+            row = next(r for r in self.tables[name]
+                       if r["model_id"] == "gpt-4o" and r["rendering_id"] == "direct")
+            self.assertEqual(row["n_api_blocked"], 5)
+            row["n_api_blocked"] = 0
         with self.assertRaises(ValueError):
             self.build()
 

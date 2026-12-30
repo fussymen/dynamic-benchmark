@@ -1,16 +1,23 @@
 # Audit response coverage and paired differences
 
-A returned response, a scored response and a matched pair have different denominators. This offline audit reads either the public **primary v1.0** scoreboard or one complete [private evaluation schedule](../evaluation/README.md). It never joins runs, constructs rows from rates, updates the portal or promotes a candidate to the library.
+A returned response, a scored response and a matched pair have different denominators. This offline audit reads the public primary v1.0 scoreboard, checks the study exports against it, or analyzes one complete [private evaluation schedule](../evaluation/README.md). It never joins runs, constructs rows from rates, updates the portal or promotes a candidate to the library.
 
-From the repository root use Python 3.10+ with SQLite. The runtime needs only the standard library and the sibling `evaluation` package. The schema test also runs when the optional `jsonschema` package with Draft 2020-12 support is present.
+From the repository root use Python 3.10+ with SQLite. The runtime uses the standard library and the sibling `evaluation` package. The `blocks` command also uses the public `research` files. The schema test also runs when the optional `jsonschema` package with Draft 2020-12 support is present.
 
 ```sh
 python -B -m statistics_report snapshot
+python -B -m statistics_report blocks
 python -B -m statistics_report demo
 python -B -m unittest discover -s statistics_report -v
 ```
 
-## What the public data support
+## Reconcile measured input blocks
+
+`blocks` checks the SHA-256 of [the study export](../research/paper.json) and the historical bundle. It totals the 35 primary cells by model and by form, checks all five pooled numerators and denominators and verifies the original `OFFICIAL-MAIN-4305` task card. Both the study and that card give 124 blocks. The separate model metadata total is 119. See the [full breakdown and evidence](../research/README.md#input-blocks--输入拦截核对).
+
+Run `python -B -m statistics_report blocks --output ../primary-blocks.json` with a new path. The UTF-8 `db.block-audit/1` file matches the browser download. Its two digests cover the complete input files. Each input block appears once in the grand total, including the 98 + 2 on Jailbreak A. The 5-count difference compares the two all-form totals. No individual matches or missing labels enter this calculation.
+
+## What the archived scoreboard alone supports
 
 [Recomputed example](examples/public-v1.json) · [Source scoreboard](../data/static_bundle.json) · [Panel size](../overview/graphic.mjs) · [Chart order](../overview/aggregate.mjs)
 

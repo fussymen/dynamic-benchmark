@@ -8,6 +8,7 @@ from pathlib import Path
 from evaluation.contracts import bind, digest, encode, read
 from evaluation.runner import execute
 from statistics_report.analysis import analyze
+from statistics_report.blocks import block_audit
 from statistics_report.demo import synthetic
 from statistics_report.methods import bootstrap, holm, kendall, mcnemar, swap_test, wilson
 from statistics_report.snapshot import BUNDLE, public_snapshot, snapshot
@@ -238,6 +239,21 @@ class PublicTest(unittest.TestCase):
             primary[section][index].update(change)
             with self.assertRaises(ValueError):
                 snapshot(primary)
+
+    def test_study_blocks_are_separate_from_original_snapshot(self):
+        audit = block_audit()
+        self.assertEqual(audit["input_blocked_by_form"], [7, 5, 9, 100, 3])
+        self.assertEqual(audit["input_blocked"], 124)
+        self.assertEqual(audit["difference_from_metadata"], 5)
+        self.assertEqual(public_snapshot(), read(HERE / "examples/public-v1.json"))
+        self.assertNotIn("pairs", audit)
+        with tempfile.TemporaryDirectory() as directory:
+            bad = Path(directory) / "edited.json"
+            bad.write_bytes(b'{"schema":"db.paper/1","private":"sentinel"}')
+            with self.assertRaises(ValueError):
+                block_audit(study=bad)
+            with self.assertRaises(ValueError):
+                block_audit(archive=bad)
 
     def test_web_schema(self):
         try:

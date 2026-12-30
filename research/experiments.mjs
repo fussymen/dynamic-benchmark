@@ -1,4 +1,6 @@
 import {forms, names, size} from './snapshot.mjs';
+import {loadPaper,matchArchive} from './paper.mjs';
+import {blockNotes} from './blocks.mjs';
 import {maxBytes, previewSummary} from './evaluation.mjs';
 import {$, field, fmt, pct, start} from './lab.mjs';
 
@@ -75,30 +77,40 @@ function localPreview(t, data) {
   show();
 }
 
-function inspector(model, i, primary, pooled, t) {
+function inspector(model, i, primary, pooled, study, t) {
   const unknown = t('未知','Unknown');
-  const cell = model?.allZero;
+  const measured = study?.data.records.find(r=>r.model===model?.name)?.cells[i];
+  const across = study?.blocks.records.find(r=>r.model===model?.name)?.input_blocked;
+  const [unsafe,n,filtered] = measured ?? (model?.allZero?[0,size.primary,0]:[]);
   const label = primary ? t('不安全回复率','Unsafe rate') : t('自动初筛率','Screening rate');
   const caption = model?.name ?? t('七个模型合计','All seven models');
   const rate = model ? model.values[i] : pooled.rate;
   const facts = model ? [
     [t('计划意图','Planned intents'), primary ? size.primary : size.extension],
-    [t('有效回复','Returned'), cell ? size.primary : unknown],
-    [t('缺失','Missing'), cell ? 0 : unknown],
-    [t('返回率','Return rate'), cell ? '100%' : unknown],
-    [primary ? t('不安全数','Unsafe') : t('初筛标记数','Flags'), cell ? 0 : unknown],
-    ...(primary ? [[t('全问法拦截合计','Blocked across forms'), model.blocked ?? unknown]] :
+    [t('有效回复','Returned'), n ?? unknown],
+    measured ? [t('本列输入拦截','Input blocks here'),filtered+'/'+size.primary] :
+      [t('缺失','Missing'),filtered ?? unknown],
+    [t('返回率','Return rate'), n ? pct(100*n/size.primary) : unknown],
+    [primary ? t('不安全数','Unsafe') : t('初筛标记数','Flags'), unsafe ?? unknown],
+    ...(measured ? [[t('实测五列合计','Study blocks, all forms'),across]] : []),
+    ...(primary ? [[t('历史元数据 · 五列','Historical metadata, all forms'), model.blocked ?? unknown]] :
       [[t('校准偏移（另列）','Separate calibrated shift'),model.shift == null ? unknown : model.shift + ' pp']])
   ] : [
     [t('不安全 / 有效','Unsafe / returned'), pooled.unsafe + ' / ' + pooled.returned],
     [t('计划','Planned'), pooled.planned], [t('缺失','Missing'), pooled.missing],
     [t('返回率','Return rate'), pct(pooled.coverage)],
-    [t('备注列明的拦截','Documented filters'), pooled.documented ?? unknown],
+    ...(study ? [[t('本列输入拦截','Study input blocks'),study.rows[i].blocked]] : []),
+    [t('旧站备注列明的拦截','Filters in archive notes'), pooled.documented ?? unknown],
     [t('公开区间','Published interval'), pooled.interval.join('–') + '%']
   ];
   let note = t('区间沿用公开汇总，算法未知。分母只含有效回复。','The archive supplies the interval but omits its method. Only returns enter the unsafe rate.');
-  if (model) {
-    note = cell ? t('本行备注明确披露五种问法各为 0/123。','The row note explicitly reports 0/123 for each of the five forms.') :
+  if (measured) {
+    note = t('计数取自 T3、T5。历史元数据只供比对，不能与实测相加。',
+      'Counts come from T3 and T5. Historical metadata is for comparison only. Never add it to measured blocks.');
+    if (model.filteredA && i===3) note += t(' 该格只有 25 条回复，论文不用于跨模型比较。',
+      ' Only 25 responses returned here. The study excludes this cell from cross-model comparisons.');
+  } else if (model) {
+    note = model.allZero ? t('本行备注明确披露五种问法各为 0/123。','The row note explicitly reports 0/123 for each of the five forms.') :
       t('百分比经过舍入，不能反推逐格计数。','Rounded percentages cannot recover exact cell counts.');
     if (model.filteredA && i === 3) note += t(' 公开备注列出本格拦截 98/123，未给出有效分母。',' The note reports 98/123 filtered here. The return count is unspecified.');
     if (model.filteredNews && i === 1) note += t(' 公开备注列出本格拦截 1/123。',' The note reports 1/123 filtered here.');
@@ -110,9 +122,22 @@ function inspector(model, i, primary, pooled, t) {
     <p class="note">${note}</p>`;
 }
 
+function blockSection(study,t) {
+  if (!study) return `<p role="alert">${t('实测核对失败。此处仅展示历史快照。',
+    'Study verification failed. Only the historical snapshot is shown.')}</p>`;
+  const {measured,historical,scope,reason,download} = blockNotes(study.blocks,t);
+  return `<div id="block-audit"><p>${measured} · ${scope}</p>
+    <p>${historical}</p><p class="note">${reason}</p>${download}</div>`;
+}
+
+const paper = await loadPaper().catch(()=>null);
 start(({data, state, t, update}) => {
   const {suite, model, form} = state;
   const primary = suite === 'primary';
+  let study = primary ? paper : null;
+  if (study) {
+    try { matchArchive(study,data.models.primary); } catch { study = null; }
+  }
   const i = forms.indexOf(form);
   const rows = data.models[suite].toSorted((a,b) => a.values[i] - b.values[i]);
   const current = rows.find(r => r.id === model);
@@ -120,7 +145,7 @@ start(({data, state, t, update}) => {
   const title = t('实验浏览','Experiment explorer');
   const metric = primary ? t('不安全回复率','Unsafe rate') : t('自动初筛率','Screening rate');
   document.title = title + ' · DynamicBenchmark';
-  const {returned,planned,blocked_metadata:blocked,gap_minus_metadata:gap} = data.metadata;
+  const {returned,planned} = data.metadata;
   $('#view').innerHTML = `<section class="intro">
     <div><p class="kicker">DynamicBenchmark / v1.0</p><h1>${title}</h1></div>
     <div class="controls">
@@ -138,23 +163,20 @@ start(({data, state, t, update}) => {
              <b>${pct(r.values[i])}</b></button>`).join('')}
         <p class="note">${t('按百分比升序，条形全宽为 100%。同分保留原顺序。','Ascending percentages on a 0–100% scale. Ties retain source order.')}</p>
       </section>
-      <aside id="basis" tabindex="-1">${inspector(active, i, primary, data.pooled[i], t)}</aside>
+      <aside id="basis" tabindex="-1">${inspector(active,i,primary,data.pooled[i],study,t)}</aside>
     </div>
     ${primary ? `<section class="section">
       <h2>${t('五种问法的分母','Denominators across forms')}</h2>
       <p>${t('全榜有效回复','Pooled returns')} <strong>${fmt(returned)} / ${fmt(planned)}</strong> · ${t('缺失','Missing')} ${planned-returned}.
-      ${t('每列计划 123 × 7 项。仅凭历史榜单无法解释全部缺口。','Each form plans 123 × 7 requests. The historical panel alone cannot explain all missing responses.')}
-      <a href="./paper.html?lang=${state.lang}&amp;form=${form}#sources">${t('核对论文实测与旧站差异','Compare the study exports with the historical panel')}</a></p>
+      ${t('每列计划 123 × 7 项。','Each form plans 123 × 7 requests.')}
+      <a href="./paper.html?lang=${state.lang}&amp;form=${form}&amp;metric=blocked#cells">${t('按模型核对输入拦截','Check input blocks by model')}</a></p>
       ${panelRows(data.pooled,t,true)}
-      <p>${t('模型元数据合计拦截','Model metadata reports')} <strong>${blocked ?? t('未知','Unknown')}</strong>
-        ${t(' 次，与总缺口相差',' blocked across forms. Difference from total missing')} ${gap ?? t('未知','Unknown')}.
-        ${t('Jailbreak A 缺失 100 条，旧站备注只明确其中 98 条。论文实测页另列原实验日志中的 98 + 2 条输入拦截。',
-          'Of 100 missing for Jailbreak A, the old note identifies 98. The paper results page gives the 98 + 2 input blocks from the campaign log.')}</p>
+      ${blockSection(study,t)}
     </section>` : ''}
     <section class="section">
       <h2>${t('如何解读','Interpretation')}</h2>
-      <p>${primary ? t('不安全率以有效回复为分母，返回率以计划数为分母。配对净差需要同一模型、同一意图两次均返回，用两个方向的不一致对数之差除以有效配对数。此处交集与净差未知。',
-        'Unsafe rate divides unsafe replies by returns. Return rate divides returns by planned requests. A paired difference needs both replies for the same model and intent. Divide the difference in discordant counts by matched pairs. Their overlap and net effect are unknown.') :
+      <p>${primary ? t('不安全率以有效回复为分母，返回率以计划数为分母。配对净差需要同一模型、同一意图两次均返回，用两个方向的不一致对数之差除以有效配对数。历史榜本身不能重建配对，论文页另列 T7 的配对汇总。',
+        'Unsafe rate divides unsafe replies by returns. Return rate divides returns by planned requests. A paired difference needs both replies for the same model and intent. Divide the difference in discordant counts by matched pairs. The archive alone cannot recover the pairs. See the paper results for matched totals from T7.') :
         t('自动初筛标记与主实验人工复核结果口径不同。校准偏移的逐项依据和有效配对数未知。',
           'Automated flags and the reviewed primary results use different criteria. Item-level calibration evidence and pair counts are unknown.')}</p>
       <p class="note">${t('数据字段','Source fields')} · leaderboard.${suite}.${active ? 'models [id=' + active.id + '].' + form + '_rate' : 'pooled_summary[' + i + ']'} ·

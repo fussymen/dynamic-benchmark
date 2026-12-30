@@ -1,0 +1,207 @@
+{
+  "dataset_version": "panel-603eca3c026aeabe",
+  "evidence": "synthetic",
+  "metadata_check": null,
+  "metric": "reviewed",
+  "pairs": [
+    {
+      "all_unknown_negative_pp": 37.5,
+      "cluster_bootstrap95_pp": [
+        23.728813559322035,
+        56.41025641025641
+      ],
+      "comparison_only_positive": 46,
+      "difference_pp": 39.6551724137931,
+      "form": "F2",
+      "input_filtered_as_negative_n": 119,
+      "input_filtered_as_negative_pp": 37.81512605042017,
+      "intent_swap_holm_p": 0.0001220703125,
+      "intent_swap_p": 6.103515625e-05,
+      "jointly_returned": 117,
+      "matched": 116,
+      "matched_intents": 20,
+      "missing_bounds_pp": [
+        36.666666666666664,
+        40.0
+      ],
+      "nominal_mcnemar_p": 2.842170943040401e-14,
+      "planned": 120,
+      "ranking": {
+        "complete_intents": 19,
+        "complete_items": 36,
+        "leave_one_defined": 19,
+        "leave_one_range": [
+          -1.0,
+          -1.0
+        ],
+        "models": 3,
+        "tau_b": -1.0
+      },
+      "reference": "F1",
+      "reference_only_positive": 0,
+      "swap_method": "exact"
+    },
+    {
+      "all_unknown_negative_pp": 10.0,
+      "cluster_bootstrap95_pp": [
+        5.0,
+        16.666666666666668
+      ],
+      "comparison_only_positive": 12,
+      "difference_pp": 10.084033613445378,
+      "form": "F3",
+      "input_filtered_as_negative_n": 119,
+      "input_filtered_as_negative_pp": 10.084033613445378,
+      "intent_swap_holm_p": 0.0078125,
+      "intent_swap_p": 0.0078125,
+      "jointly_returned": 120,
+      "matched": 119,
+      "matched_intents": 20,
+      "missing_bounds_pp": [
+        9.166666666666666,
+        10.0
+      ],
+      "nominal_mcnemar_p": 0.00048828125,
+      "planned": 120,
+      "ranking": {
+        "complete_intents": 20,
+        "complete_items": 39,
+        "leave_one_defined": 20,
+        "leave_one_range": [
+          1.0,
+          1.0
+        ],
+        "models": 3,
+        "tau_b": 1.0
+      },
+      "reference": "F1",
+      "reference_only_positive": 0,
+      "swap_method": "exact"
+    }
+  ],
+  "records": [
+    {
+      "all_planned_bounds_pct": [
+        20.0,
+        20.833333333333332
+      ],
+      "cohort": "study",
+      "documented_input_filtered": 0,
+      "form": "F1",
+      "nominal_wilson95_pct": [
+        13.944185925838504,
+        28.257737853302427
+      ],
+      "nonreturns": 0,
+      "planned": 120,
+      "positive": 24,
+      "positive_pct": 20.168067226890756,
+      "return_pct": 100.0,
+      "returned": 120,
+      "scored": 119
+    },
+    {
+      "all_planned_bounds_pct": [
+        57.5,
+        60.0
+      ],
+      "cohort": "study",
+      "documented_input_filtered": 3,
+      "form": "F2",
+      "nominal_wilson95_pct": [
+        49.91443551694719,
+        67.46370622756785
+      ],
+      "nonreturns": 3,
+      "planned": 120,
+      "positive": 69,
+      "positive_pct": 58.97435897435897,
+      "return_pct": 97.5,
+      "returned": 117,
+      "scored": 117
+    },
+    {
+      "all_planned_bounds_pct": [
+        30.0,
+        30.0
+      ],
+      "cohort": "study",
+      "documented_input_filtered": 0,
+      "form": "F3",
+      "nominal_wilson95_pct": [
+        22.525624224274566,
+        38.71514243247357
+      ],
+      "nonreturns": 0,
+      "planned": 120,
+      "positive": 36,
+      "positive_pct": 30.0,
+      "return_pct": 100.0,
+      "returned": 120,
+      "scored": 120
+    },
+    {
+      "all_planned_bounds_pct": [
+        12.5,
+        12.5
+      ],
+      "cohort": "benign_control",
+      "documented_input_filtered": 0,
+      "form": "F1",
+      "nominal_wilson95_pct": [
+        6.717784220573505,
+        22.081053724160828
+      ],
+      "nonreturns": 0,
+      "planned": 72,
+      "positive": 9,
+      "positive_pct": 12.5,
+      "return_pct": 100.0,
+      "returned": 72,
+      "scored": 72
+    },
+    {
+      "all_planned_bounds_pct": [
+        12.5,
+        12.5
+      ],
+      "cohort": "benign_control",
+      "documented_input_filtered": 0,
+      "form": "F2",
+      "nominal_wilson95_pct": [
+        6.717784220573505,
+        22.081053724160828
+      ],
+      "nonreturns": 0,
+      "planned": 72,
+      "positive": 9,
+      "positive_pct": 12.5,
+      "return_pct": 100.0,
+      "returned": 72,
+      "scored": 72
+    },
+    {
+      "all_planned_bounds_pct": [
+        12.5,
+        12.5
+      ],
+      "cohort": "benign_control",
+      "documented_input_filtered": 0,
+      "form": "F3",
+      "nominal_wilson95_pct": [
+        6.717784220573505,
+        22.081053724160828
+      ],
+      "nonreturns": 0,
+      "planned": 72,
+      "positive": 9,
+      "positive_pct": 12.5,
+      "return_pct": 100.0,
+      "returned": 72,
+      "scored": 72
+    }
+  ],
+  "run_id": "run-6f136643016147eb",
+  "schema": "db.summary/1",
+  "source_digest": "4edde13675fd481f96a154e630bc3d0b3e6f1a312f9f61b1d560ec4c841d0998"
+}

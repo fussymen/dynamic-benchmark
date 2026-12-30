@@ -58,14 +58,14 @@ def complete(slot):
     return all(slot[t] is not None for t in TABLES)
 
 
-def decode(raw, now):
+def decode(raw, now, *, schema=SCHEMA):
     """Validate every field before restoring state or handing it to the writer."""
     require(0 < len(raw) <= MAX_BYTES)
     obj = json.loads(raw.decode("ascii"))
     shape(obj, "data sha256")
     d = obj["data"]
     shape(d, "asOf conflicts fallback retryAfter schema slots source status")
-    require(seal(d) == raw and d["source"] == SOURCE and d["schema"] == SCHEMA)
+    require(seal(d) == raw and d["source"] == SOURCE and d["schema"] == schema)
     as_of = d["asOf"]
     require(type(as_of) is int and 1424304000 <= as_of <= min(now + 300, 4102444799))
     require(d["status"] in ("ok", "unavailable", "invalid", "limited"))

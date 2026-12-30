@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry local projection even if the receiver is not running
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=6min
+AccuracySec=10s
+Unit=db-portal-export.service
+
+[Install]
+WantedBy=timers.target

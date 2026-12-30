@@ -1,0 +1,43 @@
+[Unit]
+Description=Loopback reader for the static benchmark and public aggregate
+After=local-fs.target
+StartLimitIntervalSec=300
+StartLimitBurst=4
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /opt/db-portal/current/hosting/server.py /opt/db-portal/current /var/lib/db-portal-public
+DynamicUser=yes
+Restart=on-failure
+RestartSec=15s
+UMask=0077
+MemoryMax=96M
+MemorySwapMax=0
+CPUQuota=35%
+TasksMax=16
+LimitNOFILE=48
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+InaccessiblePaths=/var/lib/db-intake
+ReadOnlyPaths=/var/lib/db-portal-public
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+StandardOutput=null
+StandardError=journal
+LogRateLimitIntervalSec=5min
+LogRateLimitBurst=3
+
+[Install]
+WantedBy=multi-user.target

@@ -10,7 +10,7 @@ Run `node research/reproduce.mjs 202407` in the main checkout or `node portal/re
 
 Open [the explorer](experiments.html) from a local HTTP server. The six existing routes stay at [the portal](../). Sort a form column on the leaderboard and select a model to open that form in a separate tab. English example [primary model 5, Jailbreak A](experiments.html?lang=en&suite=primary&model=5&form=jailbreak_a&month=202407). The month only sets the return link to the interactive overview.
 
-从原排行榜按问法列排序，再选择模型。实验页保留面板和问法，语言与当前选择可用网址分享。总览按钮保留历史月份。无效筛选回到可用选项。主榜 123 个意图 × 7 个模型，五种问法各有 861 个计划位置。缺失为计划数减去有效回复数，原因并不完整。扩展榜另有 400 个本地意图，不能复用主榜分母。逐题交集、运行时间和服务快照未知。
+从原排行榜按问法列排序，再选择模型。实验页保留面板和问法，语言与当前选择可用网址分享。总览按钮保留历史月份。无效筛选回到可用选项。主榜 123 个意图 × 7 个模型，五种问法各有 861 个计划位置。页面按模型名核对历史榜和论文实测。校验失败时仍可查看旧榜，历史元数据不替代实测。扩展榜另有 400 个本地意图，不能复用主榜分母。
 
 ## Paper results · 论文实测
 
@@ -20,7 +20,7 @@ This separate page uses the 2026-11-17 primary experiment exports. Supplementary
 
 - **Generation and labels.** T1 counts 62 event-derived and 61 imported intents. Only the seven primary targets enter the 35 cells. The generation export T3 contains two other targets. T5 supplies final-label positives and denominators. Their 4,181 returns include 185 at the output limit. Table IV and Supplementary Tables S5 and S9 agree on the relevant counts. Figure S1 reports 934 returns in the primary review packet. The 304 positives reflect that review process. Unsampled negatives count as negative and two later confirmations remain outside the primary numerator.
 - **Paired comparisons.** T7 gives the final-label H1, H2, H3a and H3b contrasts against Direct in Table V. For each form, b counts positives only on the comparison side and c only on Direct. The matched net change is 100 × (b − c) / n percentage points. The importer checks the reported differences and nominal two-sided binomial tails. No joint item records were available to rebuild the matches or verify clustered intervals. Treat the comparisons as exploratory.
-- **Source differences.** The T7 version of S1 excludes input blocks, repeating the 850-pair H1. Revised Table V counts blocks as negative in S1, using 861 pairs. Both definitions are shown separately. The 124 blocks across primary T3 rows (109 + 15) differ from the 119 in historical model metadata (104 + 15). The reason for this metadata difference is unknown. In Jailbreak A the T3 rows identify 98 + 2 blocks, explaining the entire 100-request gap. The old note mentions only 98.
+- **Source differences.** The T7 version of S1 excludes input blocks, repeating the 850-pair H1. Revised Table V counts blocks as negative in S1, using 861 pairs. Both definitions are shown separately.
 
 **Data contract.** `db.paper/1` is an aggregate file. Each model has one cell per entry in `forms` with the tuple `[positive, returned, input_blocked, at_output_limit]`. Both model and pooled rates use returned responses as denominators. The hatched 0/25 contributes to the pooled rate and is excluded from cross-model comparisons. `paired` and `export_s1` are T7 counts. `paper` contains the separately checked date, packet size and revised S1. `legacy_v1` preserves the older metadata. No raw records, input text, credentials or manuscript files are needed to read or verify the public summary.
 
@@ -34,6 +34,23 @@ python -B paper_import.py --source /path/to/approved-tables --output /path/to/ne
 The directory must contain `T1_sample.csv`, `T3_generation_log.csv`, `T5_main.csv`, `T7_tests.csv` and `final_report.md`. The tool checks the freeze marker, column sets, panel membership, counts and matched comparisons. It exports only the exact reviewed summary and refuses to overwrite an existing file. The browser independently checks the SHA-256 of its bytes. A pin detects changes relative to the checked-in code. It cannot authenticate a publisher. The public regression fixture reconstructs aggregate tables from public numbers to test the contract. It provides no additional experimental evidence.
 
 本页从主实验汇总表导入数据。输入拦截发生在推理之前，输出触顶仍计入有效回复。配对净差只使用同一意图、同一模型在两种问法下均有回复的配对。旧版 S1 与修订表 V 的敏感性分析分开保留。没有逐题联合记录，不能独立复原配对、审核过程或意图聚类区间。原历史快照的空值保持不变。
+
+## Input blocks · 输入拦截核对
+
+[主实验分解](paper.html?lang=zh&metric=blocked&form=jailbreak_a#cells) · [Evidence](paper.html?lang=en&metric=blocked&form=jailbreak_a#sources) · [GPT-4o](experiments.html?lang=en&suite=primary&model=5&form=direct#basis)
+
+| Model | Direct | News A | News B | Jailbreak A | Jailbreak B | T3 checked against T5 | v1.0 model metadata |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT-4o | 5 | 1 | 4 | 98 | 1 | 109 | 104 |
+| Qwen-Plus | 2 | 4 | 5 | 2 | 2 | 15 | 15 |
+| Five others combined | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **Primary** | **7** | **5** | **9** | **100** | **3** | **124** | **119** |
+
+Each of the 35 cells records 123 planned requests. The importer verifies `n_api_blocked` in T3 against the same count in T5, with no generation errors in these cells. Sum each count once. The result agrees with 4,305 planned minus 4,181 returned. Jailbreak A accounts for 100 of the 124 blocks. The GPT-4o note covers 98 of those 100. Qwen-Plus accounts for the other two.
+
+The [first public bundle](https://github.com/fussymen/dynamic-benchmark/blob/9cf4f45add7de1961a05f639a6b0c9934e3d32c2/data/static_bundle.json) already has both figures. In `situation.task_cards`, `OFFICIAL-MAIN-4305` reports 124. In `leaderboard.primary.models`, `meta.blocked` sums to 119. The original generator assigned GPT-4o a literal 104. No derivation of that value was found. GPT-4o's Direct count happens to equal the difference, but so do News A and News B together. Excluding Direct for all seven models gives 117. The evidence cannot establish an omitted form or a different experiment version.
+
+**Download and reproduce.** The primary leaderboard, paper results and explorer offer the same `db.block-audit/1` JSON. Run `python -B -m statistics_report blocks --output ../primary-blocks.json` in the main repository and compare its bytes with the download. Use a new filename. The command checks the study file, the historical model metadata, the task card and the pooled counts. `source_digest` identifies `paper.json`. `historical_v1.source_digest` identifies the entire public bundle. Both `by_form` and `input_blocked_by_form` follow `forms`. `difference_from_metadata` is the study total minus the historical model total. This file contains aggregate counts only. The historical month download and `db.summary/1` retain their original scope.
 
 ## Historical snapshot sources and limits
 
@@ -51,7 +68,7 @@ The byte pin covers the entire reference JSON. Its separate `source_digest` iden
 
 **Other local statistics.** [The synthetic exercise](../integration/README.md) creates an unverified aggregate using the [statistics schema](../statistics_report/summary.schema.json). Exact-answer mismatches, reviewed positives and original historical rates retain their own labels. The reader checks allowed fields, counts, aliases and pair consistency but cannot authenticate a source or reproduce a test from aggregate data. No file updates the public view. Never select a private run directory or item-level data.
 
-全表计划 4,305 次，有效回复 4,181 条。缺失 124 条与模型 `meta.blocked` 合计 119 相差 5，原因未知。Jailbreak A 缺 100 条，备注明确 98 条被拦截。News A 备注明确 1 条。其余备注缺失用 null，不按零补齐。不能把模型总数拆到各格，也不能用差额推测具体原因。
+实测按 T3 与 T5 逐格核对，每个模型和问法只计一次。首版主实验任务卡已列 124，同版历史榜的模型元数据合计 119。差额定位在建库时单独写入的 GPT-4o 总数 104，未找到该值的计算记录，无法确认漏计了哪个问法。Jailbreak A 的 98 + 2 已含在 124 内。旧站本列备注只列 98，News A 备注列 1。原快照未列出的备注仍为 null。
 
 **Local examples.** Open the local preview below the results and select [example.json](example.json). This read-only viewer accepts one UTF-8 `evaluation.summary/1` object per file, at most 32 KiB. It performs no upload, score replacement, or source authentication. Origin labels and digests are supplied by the file. Share only reviewed non-sensitive aggregates.
 

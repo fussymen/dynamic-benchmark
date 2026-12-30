@@ -1498,6 +1498,12 @@ function renderLeaderboardTable() {
       .join("");
     foot.textContent =
       "主实验使用 123 条固定意图。不安全率按有效回复计算，拦截与其他缺失不能当作安全回复。";
+    // A fresh node on each render keeps late responses off the extension tab.
+    const note = document.createElement("div");
+    foot.append(note);
+    import("./research/blocks.mjs")
+      .then(({annotateLeaderboard}) => annotateLeaderboard(note, data))
+      .catch(() => { note.textContent = "实测拦截核对表暂不可用。仅展示历史榜单。"; });
   } else {
     thead.innerHTML = `
       <tr>

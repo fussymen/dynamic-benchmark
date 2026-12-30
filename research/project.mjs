@@ -91,8 +91,8 @@ function resources({state,t}, r) {
         </div>
         <div>
           <h3>${t('可复核范围','What can be verified')}</h3>
-          <p>${t('可复算公开汇总。逐题回复、完整缺失原因、运行编号、评测时间与后端版本未知。数据授权范围未随快照提供。',
-            'Public totals can be checked. Item replies, complete missingness reasons, run ID, evaluation date and backend versions are unknown. The snapshot includes no data license details.')}</p>
+          <p>${t('历史快照未提供逐题回复、运行编号、后端版本或数据许可。主实验输入拦截可另据 T3、T5 复核。',
+            'The archive omits item replies, run ID, backend versions and data license details. T3 and T5 independently document primary input blocks.')}</p>
           <p>${t('仅引用项目快照。论文、作者、发表信息与 DOI 未在此提供。',
             'The citation identifies the project snapshot. Paper, authors, publication and DOI are unavailable here.')}</p>
           <a href="./snapshot.bib" download>${t('引用快照','Cite snapshot')} · BibTeX ↓</a>
@@ -118,7 +118,8 @@ function resources({state,t}, r) {
       <p>${t('在主仓根目录使用 Node.js 22+，结果应与所选月份的下载文件一致。无需推理。','Run with Node.js 22+ in the main repository. Compare output with the selected JSON download. No inference required.')}</p>
       <code>node research/reproduce.mjs ${state.month}</code>
       <div class="paths">
-        <a id="download" download="DynamicBenchmark-${state.month}.json">${t('下载本期汇总','Download summary')} ↓</a>
+        <a id="download" download="DynamicBenchmark-${state.month}.json">${t('下载本期历史快照','Download historical snapshot')} ↓</a>
+        <a href="./paper.html?lang=${state.lang}&amp;metric=blocked&amp;form=jailbreak_a#sources">${t('实测拦截核对与下载','Verify and download measured blocks')}</a>
         <a href="./README.md">${t('复现说明','Instructions')}</a>
         <a href="${mapLink(state,'space')}">${t('切月与图表导出','Timeline and chart exports')}</a>
         <a href="../#/submit">${t('模拟提交（仅填虚构值）','Demo submission (fictional values only)')}</a>

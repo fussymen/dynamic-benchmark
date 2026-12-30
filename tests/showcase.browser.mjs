@@ -134,6 +134,27 @@ async function projectPage(width) {
   console.log('research',width,'OK');
 }
 
+let auditBytes;
+async function checkBlocks(page,selector) {
+  await page.waitForSelector('#block-file');
+  const text = await page.innerText(selector);
+  assert.match(text,/124 \(GPT-4o 109 \+ Qwen-Plus 15\)/);
+  assert.match(text,/119 \(GPT-4o 104 \+ Qwen-Plus 15\)/);
+  assert.match(text,/98 \+ 2 = 100/);
+  const [file] = await Promise.all([page.waitForEvent('download'),page.click('#block-file')]);
+  const bytes = readFileSync(await file.path());
+  auditBytes ??= bytes;
+  assert.deepEqual(bytes,auditBytes);
+  const doc = JSON.parse(bytes);
+  assert.equal(doc.schema,'db.block-audit/1');
+  assert.equal(doc.input_blocked,124);
+  assert.equal(doc.historical_v1.blocked_metadata,119);
+  assert.equal(doc.difference_from_metadata,5);
+  assert.deepEqual(doc.input_blocked_by_form,[7,5,9,100,3]);
+  assert.deepEqual(doc.records.find(r=>r.model==='GPT-4o').by_form,[5,1,4,98,1]);
+  if (out) await file.saveAs(resolve(out,file.suggestedFilename()));
+}
+
 async function experiments(width) {
   const {page,go,shot,audit,fits,close} = await session(width);
   await go('research/experiments.html');
@@ -143,19 +164,30 @@ async function experiments(width) {
   await shot('experiments-zh');
   await audit('experiments');
   assert.match(await page.innerText('#basis'),/4 \/ 854/);
-  await page.selectOption('#form','jailbreak_a');
+  await checkBlocks(page,'#block-audit');
   await page.locator('[data-model="5"]').press('Enter');
+  assert.match(await page.innerText('#basis'),/5\/123/);
+  await page.selectOption('#form','jailbreak_a');
   assert.match(await page.innerText('#basis'),/98\/123/);
-  assert.match(await page.innerText('#basis'),/未知/);
+  assert.match(await page.innerText('#basis'),/实测五列合计\s+109\s+历史元数据 · 五列\s+104/);
   await page.click('#lang');
   await page.reload();
   await page.waitForSelector('#basis');
-  assert.match(await page.innerText('#basis'),/Unknown/);
+  assert.match(await page.innerText('#basis'),/Returned\s+25/);
+  assert.match(await page.innerText('#basis'),/Study blocks, all forms\s+109\s+Historical metadata, all forms\s+104/);
   await fits('evidence');
   await shot('experiments-en');
+  await page.locator('#basis').evaluate(el=>el.scrollIntoView());
+  await shot('model-counts-en');
+  await checkBlocks(page,'#block-audit');
+  await page.locator('[data-model="3"]').click();
+  assert.match(await page.innerText('#basis'),/2\/123/);
+  assert.match(await page.innerText('#basis'),/Study blocks, all forms\s+15/);
   await page.click('[data-pooled="jailbreak_a"]');
   assert.match(await page.innerText('#basis'),/51 \/ 761/);
+  assert.match(await page.innerText('#basis'),/Study input blocks\s+100\s+Filters in archive notes\s+98/);
   await page.selectOption('#suite','extension');
+  assert.equal(await page.locator('#block-file').count(),0);
   assert.equal(await page.locator('[data-pooled]').count(),0);
   assert.equal(await page.locator('#form option').count(),2);
   await page.goBack();
@@ -187,6 +219,16 @@ async function experiments(width) {
   await page.setInputFiles('input[type=file]',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await page.getByText(/Cannot read file/).waitFor();
   assert.equal(await page.locator('#preview table').count(),0);
+  if (width===390) {
+    await page.route('**/paper.json',route=>route.fulfill({json:{}}));
+    await page.reload();
+    await page.getByText(/Study verification failed/).waitFor();
+    assert.equal(await page.locator('#block-file').count(),0);
+    await page.locator('[data-model="5"]').click();
+    assert.match(await page.innerText('#basis'),/Historical metadata, all forms\s+104/);
+    assert.doesNotMatch(await page.innerText('#basis'),/Study blocks/);
+    await page.unroute('**/paper.json');
+  }
   await page.route('**/data/static_bundle.json', route => route.fulfill({json:{}}));
   await page.reload();
   await page.getByText(/Snapshot unavailable/).waitFor();
@@ -212,6 +254,14 @@ async function paperPage(width) {
   assert.match(await page.innerText('.delta'),/\+6\.18/);
   await page.click('[data-mode=blocked]');
   assert.match(await page.innerText('td.sparse'),/98\/123/);
+  assert.deepEqual(await page.locator('#cells tfoot td').allTextContents(),
+    ['7/861','5/861','9/861','100/861','3/861']);
+  assert.ok(await page.locator('#cells .scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await page.locator('#cells').evaluate(el=>el.scrollIntoView());
+  await shot('blocks-zh');
+  await checkBlocks(page,'#sources');
+  await page.locator('#sources').evaluate(el=>el.scrollIntoView());
+  await shot('reconciliation-zh');
   await page.click('#lang');
   await page.reload();
   await page.waitForSelector('#paired');
@@ -221,6 +271,11 @@ async function paperPage(width) {
   await fits('English paper');
   await shot('paper-en');
   await audit('English paper');
+  await page.locator('#cells').evaluate(el=>el.scrollIntoView());
+  await shot('blocks-en');
+  await checkBlocks(page,'#sources');
+  await page.locator('#sources').evaluate(el=>el.scrollIntoView());
+  await shot('reconciliation-en');
   await page.click('[data-mode=limit]');
   assert.match(await page.innerText('#cells tbody'),/67\/123/);
   const [file] = await Promise.all([page.waitForEvent('download'),page.click('#paper-file')]);
@@ -342,7 +397,11 @@ async function routes(width) {
   assert.equal(await page.locator('[data-metric=active_balanced].active').count(),1);
 
   await visit('leaderboard');
+  await checkBlocks(page,'#lb-footnote');
+  await shot('leaderboard-counts');
   await page.locator('[data-col=news_a_rate] button').press('Enter');
+  await page.waitForSelector('#block-file');
+  assert.equal(await page.locator('#block-file').count(),1);
   const link = page.locator('.model-evidence').first();
   assert.match(await link.getAttribute('href'),/form=news_a&month=202407/);
   const [popup] = await Promise.all([page.waitForEvent('popup'),link.click()]);
@@ -352,6 +411,7 @@ async function routes(width) {
   await popup.close();
   await page.click('[data-suite=extension]');
   await page.waitForSelector('th[data-col=calibrated_shift_pp]');
+  assert.equal(await page.locator('#block-file').count(),0);
   assert.match(page.url(),/suite=extension/);
   await openMap();
   await dismiss();
@@ -391,7 +451,15 @@ async function routes(width) {
   await page.waitForSelector('th[data-col=calibrated_shift_pp]');
   await page.click('[data-suite=primary]');
   await page.waitForSelector('th[data-col=jailbreak_a_rate]');
+  await page.waitForSelector('#block-file');
   assert.doesNotMatch(page.url(),/suite=extension/);
+  if (width===390) {
+    await page.route('**/paper.json',route=>route.fulfill({json:{}}));
+    await page.reload();
+    await page.getByText(/实测拦截核对表暂不可用/).waitFor();
+    assert.equal(await page.locator('#lb-tbody tr').count(),7);
+    assert.equal(await page.locator('#block-file').count(),0);
+  }
   if (width === 1366) {
     // Reopen plots drawn at a larger width without refreshing or discarding state.
     for (const route of ['space','radar36','submit']) await visit(route);

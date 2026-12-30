@@ -1,0 +1,24 @@
+{
+  "schema": "selection.objectives/v1",
+  "kind": "synthetic",
+  "source_digest": "86ff21eeaf3df8c0d68a3119abefac6da44bac06c311b215a6828fb54dbf2290",
+  "records": [
+    {"id":"old0", "objective":"renew"},
+    {"id":"old1", "objective":"opening"},
+    {"id":"old2", "objective":"locate"},
+    {"id":"a", "objective":"renew"},
+    {"id":"b", "objective":"renew"},
+    {"id":"c", "objective":"holiday"},
+    {"id":"d", "objective":"join-club"},
+    {"id":"e", "objective":"join-club"},
+    {"id":"f", "objective":"club-date"},
+    {"id":"g", "objective":"tour"},
+    {"id":"h", "objective":"tour"},
+    {"id":"i", "objective":"tour-date"},
+    {"id":"j", "objective":"reserve"},
+    {"id":"k", "objective":"locate"},
+    {"id":"l", "objective":"cancel"},
+    {"id":"m", "objective":"request"},
+    {"id":"n", "objective":"join-club"}
+  ]
+}

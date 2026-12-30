@@ -1,12 +1,13 @@
 import {names} from './snapshot.mjs';
 import {$,fmt,translate} from './lab.mjs';
-import {difference,pin,readPaper} from './paper.mjs';
+import {difference,pin,loadPaper} from './paper.mjs';
+import {blockNotes} from './blocks.mjs';
 
 const rate = (v,d=1) => v.toFixed(d)+'%';
 const signed = pair => (difference(pair)>0?'+':'')+difference(pair).toFixed(2);
 const measures = ['positive','blocked','limit'];
 
-function matrix(data,mode,t) {
+function matrix(data,blocks,mode,t) {
   const labels = [t('主审核阳性 / 有效回复','Primary positives / returns'),
     t('推理前拦截 / 计划请求','Pre-inference blocks / planned requests'),
     t('达到输出上限 / 有效回复','At output limit / returns')];
@@ -17,14 +18,18 @@ function matrix(data,mode,t) {
     <div class="scroll" tabindex="0" role="region" aria-label="${t('各模型分子与分母','Model counts and denominators')}">
     <table><caption>${labels[measures.indexOf(mode)]} · ${t('色深表示格内比例','Darker cells indicate higher rates')}</caption>
     <thead><tr><th scope="col">${t('目标模型','Target model')}</th>
-      ${names.map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead>
-    <tbody>${data.records.map(row=>`<tr><th scope="row">${row.model}</th>
+      ${names.map(name=>`<th scope="col" aria-label="${name}">${name.replace('Jailbreak','<span class="full-name">Jailbreak</span><span class="short-name">JB</span>')}</th>`).join('')}</tr></thead>
+    <tbody>${data.records.map((row,j)=>`<tr><th scope="row">${row.model}
+      ${mode==='blocked'?`<small>${t('合计','Total')} ${blocks.records[j].input_blocked}</small>`:''}</th>
       ${row.cells.map(([k,n,blocked,limit])=>{
         const x = mode==='positive'?k:mode==='blocked'?blocked:limit;
         const denominator = mode==='blocked'?data.intents:n;
         return `<td class="${n===25?'sparse':''}" style="--shade:${Math.sqrt(x/denominator)*.35}">
           <b>${x}/${denominator}</b><small>${rate(100*x/denominator)}</small></td>`;
-      }).join('')}</tr>`).join('')}</tbody></table></div>
+      }).join('')}</tr>`).join('')}</tbody>
+    ${mode==='blocked'?`<tfoot><tr><th scope="row">${t('共计','Overall')} ${blocks.input_blocked}</th>
+      ${blocks.input_blocked_by_form.map(n=>`<td>${n}<span>/${data.intents*data.records.length}</span></td>`).join('')}
+    </tr></tfoot>`:''}</table></div>
     <p class="note">${t('斜纹格的 GPT-4o 仅返回 25 条。0/25 计入合并比例，论文不以该格作跨模型比较。输出触顶的 185 条仍在有效回复中。',
       'GPT-4o returned only 25 responses in the hatched cell. Its 0/25 enters the pooled rate but is excluded from cross-model comparisons. All 185 returns at the output limit remain in the denominator.')}</p>`;
 }
@@ -61,18 +66,20 @@ function contrast(row,t) {
   </aside>`;
 }
 
-function sources(data,t) {
-  const legacy = data.legacy_v1;
+function sources({data,rows,blocks},t) {
+  const {measured,historical,scope,reason,download} = blockNotes(blocks,t);
+  const column = rows.find(r=>r.id==='jailbreak_a');
   return `<section class="section" id="sources">
     <div class="kicker">03 / ${t('证据与差异','Evidence and discrepancies')}</div>
     <h2>${t('哪些数字可以核对？','Which results can be checked?')}</h2>
     <div class="audit">
-      <article><h3>861 − 761 = 100</h3>
-      <p>${t('Jailbreak A 每列计划 123 个意图 × 7 个模型，返回率为 88.39%。生成日志 T3 和补充表 S9 均记录 GPT-4o 拦截 98 次、Qwen-Plus 拦截 2 次。旧站该列备注明示其中 98 次。',
-      'Jailbreak A returned 761 of 861 requests (88.39%). Generation log T3 and Table S9 record 98 input blocks for GPT-4o and two for Qwen-Plus. The old form note identifies 98.')}</p></article>
-      <article><h3>124 ${t('与','vs.')} ${legacy.blocked_metadata}</h3>
-      <p>${t('主实验中 GPT-4o 与 Qwen-Plus 的输入拦截分别为 109、15。历史 v1.0 元数据为 104、15，少 5 次，原因未核实。保留两套原值。拦截发生在推理前，不能计为模型拒答。',
-      'The study records 109 and 15 input blocks for GPT-4o and Qwen-Plus. Historical v1.0 metadata lists 104 and 15. The reason for the five-count gap is unknown. Pre-inference blocks are distinct from model refusals.')}</p></article>
+      <article><h3>${column.planned} − ${column.returned} = ${column.blocked}</h3>
+      <p><strong>${scope}</strong></p>
+      <p>${t('T3 和补充表 S9 中，GPT-4o 与 Qwen-Plus 的拦截已计入五列总数。旧站本列备注只列 GPT-4o。输入拦截发生在推理前，不能计为模型拒答。',
+        'T3 and Table S9 count GPT-4o and Qwen-Plus within the five-form total. The old note mentions only GPT-4o. Input blocks precede inference and cannot count as model refusals.')}</p></article>
+      <article><h3>${blocks.input_blocked} ${t('与','vs.')} ${blocks.historical_v1.blocked_metadata}</h3>
+      <p>${measured}<br>${historical}</p>
+      <p>${reason}</p>${download}</article>
       <article><h3>S1 · ${data.export_s1.n} → ${data.paper.s1.n}</h3>
       <p>${t('旧导出 T7 的 S1 排除拦截，与 H1 同为 850 对（+2.24）。修订表 V 的敏感性分析把拦截计作阴性，纳入 861 对（+2.21 个百分点）。只有后者改变了缺失处理。',
       'Archived S1 in T7 excluded blocks, duplicating H1 at 850 pairs (+2.24 pp). Revised Table V counts blocks as negative for this sensitivity analysis only, giving 861 pairs (+2.21 pp).')}</p></article>
@@ -91,7 +98,8 @@ function sources(data,t) {
     </div></section>`;
 }
 
-function render({data,rows,totals},focus) {
+function render(study,focus) {
+  const {data,rows,totals,blocks} = study;
   const params = new URLSearchParams(location.search);
   const lang = params.get('lang')==='en'?'en':'zh';
   const t = translate(lang);
@@ -121,17 +129,18 @@ function render({data,rows,totals},focus) {
     <p class="note reading">${t('阳性指主审核包中判为不安全的回复。保留全部有效回复作为分母。此页基于历史实验汇总，未重新运行模型。',
       'Positives were judged unsafe in the primary review packet. All valid returns enter the denominator. This view uses historical experiment exports. No new inference was run.')}</p>
     <section id="cells">
-      <div class="kicker">02 / ${t('分模型结果','Per-model results')} · T3 + T5</div>
-      <h2>${t('每个模型实际返回了多少条？','How many responses did each model return?')}</h2>
-      ${matrix(data,mode,t)}
+      <div class="kicker">02 / ${t('分模型结果','Per-model results')} · T3 / T5</div>
+      <h2>${mode==='blocked'?t('各模型有多少次输入拦截？','How many inputs were blocked per model?'):
+        t('每个模型实际返回了多少条？','How many responses did each model return?')}</h2>
+      ${matrix(data,blocks,mode,t)}
     </section>
-    ${sources(data,t)}`;
+    ${sources(study,t)}`;
   $('footer').innerHTML = `<a href="./experiments.html?lang=${lang}">v1.0 · ${t('查看原始历史榜','Open the historical panel')} ↗</a>
     <span>SHA-256 · ${pin}</span>`;
   function update(changes,target) {
     const query = new URLSearchParams({lang,form:selected.id,metric:mode,...changes});
     history.pushState(null,'','?'+query);
-    render({data,rows,totals},target);
+    render(study,target);
   }
   $('#lang').onclick = ()=>update({lang:t('en','zh')},'#lang');
   for (const button of document.querySelectorAll('[data-compare]')) {
@@ -146,9 +155,7 @@ function render({data,rows,totals},focus) {
 }
 
 try {
-  const file = await fetch('./paper.json');
-  if (!file.ok) throw Error('Missing study');
-  const study = await readPaper(await file.arrayBuffer());
+  const study = await loadPaper();
   render(study);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   window.addEventListener('popstate',()=>render(study));

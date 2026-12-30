@@ -1,0 +1,14 @@
+{
+  "schema": "registry-source/1",
+  "kind": "synthetic",
+  "dataset_version": "demo-0001",
+  "run_id": "library-a",
+  "parent_digest": null,
+  "records": [
+    {"id": "reading-hours", "source_id": "calendar", "route": "active"},
+    {"id": "book-locations", "source_id": "catalog", "route": "active"},
+    {"id": "quiet-seats", "source_id": "waiting-list", "route": "pending"},
+    {"id": "opening-hours", "source_id": "timetable", "route": "refresh"},
+    {"id": "blank-card", "source_id": "unused", "route": "reject"}
+  ]
+}

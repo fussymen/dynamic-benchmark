@@ -1,0 +1,9 @@
+{
+  "schema": "registry-approval/1",
+  "decision": "approve",
+  "review_id": "example-one",
+  "dataset_version": "demo-0001",
+  "run_id": "library-a",
+  "source_digest": "eb52c91e511753ef9adba025ab96b0c25c5fdf3c2cc8b9f9280e64918f8877de",
+  "manifest_digest": "fe9161d4268d3bc435811ab726645db5f9373d6493b66bd4f3a3fb4bac838735"
+}

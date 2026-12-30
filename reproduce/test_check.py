@@ -24,13 +24,16 @@ class Checks(unittest.TestCase):
         with TemporaryDirectory() as tmp, patch.object(check, "ROOT", Path(tmp)):
             with self.assertRaisesRegex(ValueError, "required"):
                 check.run_suite("tests")
-            module = Path(tmp) / "selection"
+            for name in ("selection", "evaluation", "statistics_report", "integration"):
+                with self.assertRaisesRegex(ValueError, "missing required test"):
+                    check.run_suite(name)
+            module = Path(tmp) / "web"
             module.mkdir()
             with self.assertRaisesRegex(ValueError, "no offline tests"):
-                check.run_suite("selection")
+                check.run_suite("web")
             (module / "test_example.py").touch()
             (module / "example.test.mjs").touch()
             with patch.object(check.subprocess, "run") as run:
-                check.run_suite("selection")
+                check.run_suite("web")
                 self.assertEqual(run.call_count, 2)
                 self.assertTrue(all(call.kwargs["check"] for call in run.call_args_list))

@@ -14,11 +14,38 @@ function panelRows(rows, t, interactive) {
   </table></div>`;
 }
 
+// All interpolated labels are enums, fixed public labels or checked aliases.
+function statisticalRows(s, t) {
+  const metric = {
+    exact_mismatch:t('精确答案不符','Exact mismatches'),
+    reviewed:t('复核阳性','Reviewed positives'),
+    reported_unsafe:t('历史报告阳性','Reported positives')
+  }[s.metric];
+  const heading = [t('组别 / 问法','Group / form'),t('计划','Planned'),t('返回','Returned'),
+    t('未返回','Missing'),t('已判','Scored'),metric,t('占已判比例','% of scored')];
+  const rows = s.records.map(r => `<tr>
+    <th scope="row">${r.cohort === 'study' ? t('研究','Study') : t('对照','Control')} / ${r.form}</th>
+    <td>${r.planned}</td><td>${r.returned}</td><td>${r.nonreturns}</td>
+    <td>${r.scored}</td><td>${r.positive}</td><td>${pct(100*r.positive/r.scored)}</td></tr>`);
+  const paired = s.pairs === null
+    ? t('公开汇总缺少逐项配对依据。','Pairing is unavailable for public margins.')
+    : s.pairs.map(p => `${p.form} − ${p.reference} · ${t('共同返回','Joint returns')} ${p.jointly_returned}
+      · ${t('共同判定','Matched scores')} ${p.matched} · ${t('净差','Net change')}
+      ${p.difference_pp.toFixed(2)} ${t('个百分点','pp')}`).join('<br>');
+  return `<h3>${t('未核验的本地汇总','Unverified local summary')} · ${s.evidence}</h3>
+    <p>${s.dataset_version} / ${s.run_id} · SHA-256 ${s.source_digest}</p>
+    <p>${t('同组所有模型合计。返回但无法判定的项目不进入已判分母。',
+      'Pooled within each group. Returned items without a verdict are excluded from the scored denominator.')}</p>
+    <div class="scroll" role="region" tabindex="0" aria-label="${metric}"><table>
+      <thead><tr>${heading.map(h => '<th scope="col">'+h+'</th>').join('')}</tr></thead>
+      <tbody>${rows.join('')}</tbody></table></div><p>${paired}</p>`;
+}
+
 function localPreview(t) {
   $('#local').hidden = false;
   $('#local summary').textContent = t('本地预览评测汇总 JSON','Preview a local evaluation summary');
-  $('#local-help').textContent = t('仅选无敏感信息的汇总。来源标签由文件提供，未经核验。预览仅驻留在此页，不能发布或替换公开结果。— 表示没有有效回复。',
-    'Use non-sensitive aggregates only. The file supplies its own origin label. This unverified preview stays on this page and cannot replace public results. A dash means no returns.');
+  $('#local-help').textContent = t('只选无敏感信息的 evaluation.summary/1 或 db.summary/1 汇总。文件自报来源未经核验。仅本页预览，不能发布或替换公开结果。— 表示没有有效回复。',
+    'Use only non-sensitive evaluation.summary/1 or db.summary/1 aggregates. The file supplies its own origin label. This unverified preview stays on this page and cannot replace public results. A dash means no returns.');
   $('#local a').textContent = t('下载合成示例','Download synthetic example');
   $('#local label span').textContent = t('选择文件','Select file');
   const input = $('#local input');
@@ -31,6 +58,10 @@ function localPreview(t) {
       if (file.size > maxBytes) throw Error('File too large');
       const summary = parseEvaluation(await file.arrayBuffer());
       if (file !== input.files[0] || input.onchange !== show) return;
+      if (summary.schema === 'db.summary/1') {
+        preview.innerHTML = statisticalRows(summary,t);
+        return;
+      }
       const kind = {observed:t('实测声明','Reported observations'), synthetic:t('合成','Synthetic'), replay:t('回放','Replay')};
       // Only identifiers restricted to ASCII letters, digits, dots, underscores and hyphens enter the table.
       preview.innerHTML = `<h3>${t('未核验','Unverified')} · ${kind[summary.kind]}</h3>

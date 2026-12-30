@@ -24,8 +24,13 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check intake, replay, portal, frozen data and installed modules
-        run: python3 -X utf8 -B -m reproduce.check
+      - name: Prepare the optional schema validator for a complete run
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/checks"
+          "$RUNNER_TEMP/checks/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r integration/schema-check.txt
+          "$RUNNER_TEMP/checks/bin/python" -c 'from jsonschema import Draft202012Validator'
+      - name: Check the portal, registry, selection, evaluation, statistics and integrated replay
+        run: '"$RUNNER_TEMP/checks/bin/python" -X utf8 -B -m reproduce check'
       - name: Compare the offline image with the local demo and runtime manifest
         shell: bash
         run: |

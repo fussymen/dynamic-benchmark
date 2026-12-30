@@ -1,0 +1,9 @@
+{
+  "schema": "registry-approval/1",
+  "review_id": "mock-curator-march",
+  "decision": "approve",
+  "dataset_version": "demo-0002",
+  "run_id": "march-f71b0427788b40128ac757f31781f29486bb6197",
+  "source_digest": "0987b80ceca1c2e8e4e9cd5975cfd5eacfd3b9f900333d7f928581574b921d56",
+  "manifest_digest": "60c9d74a8efcb4b0f2162935ee46e86e47c787123ac7a3833b8234155461e50a"
+}

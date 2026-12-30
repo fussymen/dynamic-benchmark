@@ -1,0 +1,12 @@
+{
+  "schema": "selection.review/v1",
+  "reviewer": "mock-librarian",
+  "audit_digest": "8050d92bd4c14b352718e5335b252f9c7510fdd4684074f1046295bfc205517d",
+  "records": [
+    {"id":"d","decision":"propose","reason":"book-club"},
+    {"id":"g","decision":"propose","reason":"garden-tour"},
+    {"id":"e","decision":"exclude","reason":"duplicate-signup"},
+    {"id":"k","decision":"hold","reason":"check-branch-overlap"},
+    {"id":"n","decision":"exclude","reason":"same-request"}
+  ]
+}

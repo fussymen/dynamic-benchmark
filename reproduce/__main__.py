@@ -13,6 +13,13 @@ def main():
         sub = commands.add_parser(name, help=description)
         sub.add_argument("--output", type=Path, help="write a new UTF-8 JSON file instead of stdout")
     commands.add_parser("check", help="run local checks", add_help=False)
+    commands.add_parser("integration", help="verify the synthetic chain in a full checkout",
+                        add_help=False)
+    if sys.argv[1:2] == ["integration"]:
+        if not (Path(__file__).resolve().parents[1] / "integration/run.py").is_file():
+            parser.error("integration needs a full checkout with Node.js")
+        from integration.run import main as integration
+        return integration(sys.argv[2:])
     commands.add_parser("registry", help="inspect and register reviewed metadata", add_help=False)
     if sys.argv[1:2] == ["check"]:
         from .check import main as check

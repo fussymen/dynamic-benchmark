@@ -12,7 +12,8 @@ BUNDLE_SHA256 = "77a30cf471a6a54e90274fd4344fa33393b7bffd19ef7fc6d19c6956b85124e
 REQUIRED = {
     "intake": ["test_intake.py", "test_window.py"],
     "replay": ["test_snapshots.py"],
-    "tests": ["overview.test.mjs", "receipt.test.mjs", "window.test.mjs", "showcase.test.mjs"],
+    "tests": ["overview.test.mjs", "receipt.test.mjs", "window.test.mjs", "showcase.test.mjs",
+              "showcase.academic.test.mjs"],
     "reproduce": ["test_check.py", "test_demo.py"],
     "registry": ["test_registry.py"],
     "selection": ["tests/test_doc.py", "tests/test_intents.py", "tests/test_compare.py"],

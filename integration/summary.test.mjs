@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseEvaluation} from '../research/evaluation.mjs';
+import {parseEvaluation,previewSummary} from '../research/evaluation.mjs';
+import {project} from '../research/snapshot.mjs';
 
 const load = path => readFileSync(new URL('../'+path,import.meta.url));
-const parse = s => parseEvaluation(Buffer.from(JSON.stringify(s)));
+const data = project(JSON.parse(load('data/static_bundle.json')));
+const parse = s => previewSummary(Buffer.from(JSON.stringify(s)),data);
 const fixed = load('statistics_report/examples/public-v1.json');
 const example = load('statistics_report/examples/synthetic.json');
 
-test('read the frozen source and preserve unavailable public pairs and gap attribution', () => {
-  const r = parseEvaluation(fixed);
+test('read the frozen source and preserve unavailable public pairs and gap attribution', async () => {
+  const r = JSON.parse(fixed);
+  const verified = await previewSummary(fixed,data);
+  assert.equal(verified.kind,'public_snapshot');
+  assert.deepEqual(verified.records.map(row=>row.missing),[7,5,9,100,3]);
   assert.equal(r.pairs,null);
   assert.deepEqual(r.records.map(v=>v.nonreturns),[7,5,9,100,3]);
   assert.deepEqual(r.records.map(v=>v.documented_input_filtered),[null,1,null,98,null]);
@@ -19,12 +24,12 @@ test('read the frozen source and preserve unavailable public pairs and gap attri
     s=>s.metadata_check.reason='private',s=>s.source_digest='0'.repeat(64)]) {
     const s = JSON.parse(fixed);
     edit(s);
-    assert.throws(()=>parse(s));
+    await assert.rejects(parse(s));
   }
 });
 
-test('parse the statistical export without converting a judgment into a return', () => {
-  const s = parseEvaluation(example);
+test('parse the statistical export without converting a judgment into a return', async () => {
+  const s = await previewSummary(example,data);
   assert.equal(s.pairs[0].matched,116);
   assert.equal(s.pairs[0].jointly_returned,117);
   for (const edit of [v=>v.records[1].form='F1',v=>v.records.pop(),v=>v.pairs.pop(),
@@ -34,7 +39,7 @@ test('parse the statistical export without converting a judgment into a return',
     v=>v.metric='reported_unsafe',v=>v.run_id='demo',v=>v.evidence='public_snapshot']) {
     const v = JSON.parse(example);
     edit(v);
-    assert.throws(()=>parse(v));
+    await assert.rejects(parse(v));
   }
 });
 

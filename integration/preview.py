@@ -5,7 +5,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 TYPES = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript",
-         ".json": "application/json", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml"}
+         ".json": "application/json", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml",
+         ".bib": "text/plain", ".md": "text/plain;charset=utf-8"}
 
 
 def assets():

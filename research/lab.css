@@ -74,6 +74,10 @@ th:first-child { text-align: left }
 thead { background: var(--wash) }
 th button { border: 0; color: var(--blue); text-decoration: underline; padding: .25rem }
 th button:focus-visible { outline-offset: 0 }
+@media (max-width: 700px) {
+  .scroll th[scope=row] { position: sticky; left: 0; background: white; box-shadow: 2px 0 4px #14254114; max-width: 9rem; white-space: normal }
+  .scroll thead th:first-child { position: sticky; left: 0; background: var(--wash) }
+}
 details { margin-top: 1.25rem; border: 1px solid var(--line); background: white }
 summary { font-weight: 650; color: var(--blue) }
 #local label, #preview:not(:empty) { margin-top: 1rem }

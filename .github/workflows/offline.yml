@@ -16,6 +16,8 @@ jobs:
   regression:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      DB_PUBLIC_SUMMARY: ${{ github.workspace }}/statistics_report/examples/public-v1.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +31,10 @@ jobs:
           python3.12 -m venv "$RUNNER_TEMP/checks"
           "$RUNNER_TEMP/checks/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r integration/schema-check.txt
           "$RUNNER_TEMP/checks/bin/python" -c 'from jsonschema import Draft202012Validator'
+      - name: Require the public statistics file and verify its academic projection
+        run: |
+          test -s "$DB_PUBLIC_SUMMARY"
+          node --test tests/showcase.academic.test.mjs
       - name: Check the portal, registry, selection, evaluation, statistics and integrated replay
         run: '"$RUNNER_TEMP/checks/bin/python" -X utf8 -B -m reproduce check'
       - name: Compare the offline image with the local demo and runtime manifest

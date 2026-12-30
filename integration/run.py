@@ -13,9 +13,9 @@ from . import controlled, library
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def inspect(summary):
+def inspect(summary, raw=None):
     result = subprocess.run(["node", "integration/verify.mjs"], cwd=ROOT, check=True,
-                            input=encode(summary), stdout=subprocess.PIPE)
+                            input=raw if raw is not None else encode(summary), stdout=subprocess.PIPE)
     expected = dict(source_digest=summary["source_digest"],
                     scored=[row["scored"] for row in summary["records"]],
                     matched=[p["matched"] for p in summary["pairs"]] if summary["pairs"] else None)
@@ -25,7 +25,8 @@ def inspect(summary):
 
 def run():
     public = public_snapshot()
-    require(public == read(ROOT / "statistics_report/examples/public-v1.json"),
+    reference = ROOT / "statistics_report/examples/public-v1.json"
+    require(public == read(reference),
             "archived summary and public statistics disagree")
     with TemporaryDirectory() as tmp:
         snapshot, lineage = library.exercise(Path(tmp) / "registry.sqlite")
@@ -33,7 +34,7 @@ def run():
     # Only the aggregate and a verification receipt survive. The two panels
     # have independent sources and evidence. Never join their outcomes.
     return summary, dict(kind="synthetic-loopback", lineage=lineage, execution=evidence,
-                         portal=inspect(summary), public=inspect(public))
+                         portal=inspect(summary), public=inspect(public, reference.read_bytes()))
 
 
 def main(argv=None):

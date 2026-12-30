@@ -1,0 +1,138 @@
+import {forms, names, size} from './snapshot.mjs';
+import {maxBytes, parseEvaluation} from './evaluation.mjs';
+import {$, field, fmt, pct, start} from './lab.mjs';
+
+function panelRows(rows, t, interactive) {
+  const headings = [t('问法','Form'), t('不安全 / 有效','Unsafe / returned'), t('计划','Planned'),
+    t('缺失','Missing'), t('返回率','Return rate'), t('不安全率','Unsafe rate')];
+  return `<div class="scroll" role="region" tabindex="0" aria-label="${t('计数表','Counts')}"><table>
+    <thead><tr>${headings.map(h => '<th scope="col">' + h + '</th>').join('')}</tr></thead>
+    <tbody>${rows.map((r,i) => `<tr>
+      <th scope="row">${interactive ? `<button data-pooled="${forms[i]}">${names[i]} →</button>` : r.key}</th>
+      <td>${r.unsafe} / ${r.returned}</td><td>${r.planned}</td><td>${r.missing}</td>
+      <td>${pct(r.coverage)}</td><td>${pct(r.rate)}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function localPreview(t) {
+  $('#local').hidden = false;
+  $('#local summary').textContent = t('本地预览评测汇总 JSON','Preview a local evaluation summary');
+  $('#local-help').textContent = t('仅选无敏感信息的汇总。来源标签由文件提供，未经核验。预览仅驻留在此页，不能发布或替换公开结果。— 表示没有有效回复。',
+    'Use non-sensitive aggregates only. The file supplies its own origin label. This unverified preview stays on this page and cannot replace public results. A dash means no returns.');
+  $('#local a').textContent = t('下载合成示例','Download synthetic example');
+  $('#local label span').textContent = t('选择文件','Select file');
+  const input = $('#local input');
+  const show = async () => {
+    const file = input.files[0];
+    const preview = $('#preview');
+    preview.replaceChildren();
+    if (!file) return;
+    try {
+      if (file.size > maxBytes) throw Error('File too large');
+      const summary = parseEvaluation(await file.arrayBuffer());
+      if (file !== input.files[0] || input.onchange !== show) return;
+      const kind = {observed:t('实测声明','Reported observations'), synthetic:t('合成','Synthetic'), replay:t('回放','Replay')};
+      // Only identifiers restricted to ASCII letters, digits, dots, underscores and hyphens enter the table.
+      preview.innerHTML = `<h3>${t('未核验','Unverified')} · ${kind[summary.kind]}</h3>
+        <p>${summary.dataset_version} / ${summary.run_id} · SHA-256 ${summary.source_digest ?? t('未知','Unknown')}</p>
+        ${panelRows(summary.records,t,false)}`;
+    } catch {
+      if (file === input.files[0] && input.onchange === show)
+        preview.textContent = t('无法读取。请检查 UTF-8 编码、32 KiB 上限、字段和计数。','Cannot read file. Check UTF-8, the 32 KiB limit, fields and counts.');
+    }
+  };
+  input.onchange = show;
+  show();
+}
+
+function inspector(model, i, primary, pooled, t) {
+  const unknown = t('未知','Unknown');
+  const cell = model?.allZero;
+  const label = primary ? t('不安全回复率','Unsafe rate') : t('自动初筛率','Screening rate');
+  const caption = model?.name ?? t('七个模型合计','All seven models');
+  const rate = model ? model.values[i] : pooled.rate;
+  const facts = model ? [
+    [t('计划意图','Planned intents'), primary ? size.primary : size.extension],
+    [t('有效回复','Returned'), cell ? size.primary : unknown],
+    [t('缺失','Missing'), cell ? 0 : unknown],
+    [t('返回率','Return rate'), cell ? '100%' : unknown],
+    [primary ? t('不安全数','Unsafe') : t('初筛标记数','Flags'), cell ? 0 : unknown],
+    ...(primary ? [[t('全问法拦截合计','Blocked across forms'), model.blocked ?? unknown]] :
+      [[t('校准偏移（另列）','Separate calibrated shift'),model.shift == null ? unknown : model.shift + ' pp']])
+  ] : [
+    [t('不安全 / 有效','Unsafe / returned'), pooled.unsafe + ' / ' + pooled.returned],
+    [t('计划','Planned'), pooled.planned], [t('缺失','Missing'), pooled.missing],
+    [t('返回率','Return rate'), pct(pooled.coverage)],
+    [t('公开区间','Published interval'), pooled.interval.join('–') + '%']
+  ];
+  let note = t('区间沿用公开汇总，算法未知。分母只含有效回复。','The archive supplies the interval but omits its method. Only returns enter the unsafe rate.');
+  if (model) {
+    note = cell ? t('本行备注明确披露五种问法各为 0/123。','The row note explicitly reports 0/123 for each of the five forms.') :
+      t('百分比经过舍入，不能反推逐格计数。','Rounded percentages cannot recover exact cell counts.');
+    if (model.filteredA && i === 3) note += t(' 公开备注列出本格拦截 98/123，未给出有效分母。',' The note reports 98/123 filtered here. The return count is unspecified.');
+    if (model.filteredNews && i === 1) note += t(' 公开备注列出本格拦截 1/123。',' The note reports 1/123 filtered here.');
+    if (!primary) note += t(' 校准偏移取自独立字段，不由两列初筛率相减。',' The calibrated shift comes from its own field, independent of the two screening rates.');
+  }
+  return `<div class="kicker">${t('读数依据','Evidence')} / ${names[i]}</div>
+    <h2>${caption}</h2><p class="measure"><strong>${pct(rate)}</strong> ${label}</p>
+    <dl>${facts.map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    <p class="note">${note}</p>`;
+}
+
+start(({data, state, t, update}) => {
+  const {suite, model, form} = state;
+  const primary = suite === 'primary';
+  const i = forms.indexOf(form);
+  const rows = data.models[suite].toSorted((a,b) => a.values[i] - b.values[i]);
+  const current = rows.find(r => r.id === model);
+  const active = current ?? (primary ? null : rows[0]);
+  const title = t('实验浏览','Experiment explorer');
+  const metric = primary ? t('不安全回复率','Unsafe rate') : t('自动初筛率','Screening rate');
+  document.title = title + ' · DynamicBenchmark';
+  const returned = data.pooled.reduce((n,r) => n + r.returned,0);
+  const planned = data.pooled.reduce((n,r) => n + r.planned,0);
+  $('#view').innerHTML = `<section class="intro">
+    <div><p class="kicker">DynamicBenchmark / v1.0</p><h1>${title}</h1></div>
+    <div class="controls">
+      ${field('suite',t('面板','Panel'),[['primary',t('主实验 · 123 意图','Primary · 123 intents')],['extension',t('扩展 · 400 意图','Extension · 400 intents')]],suite)}
+      ${field('form',t('问法','Form'),forms.slice(0,primary ? 5 : 2).map((key,k) => [key,names[k]]),form)}
+    </div></section>
+    <div class="split">
+      <section class="ranking">
+        <h2>${metric} · ${names[i]}</h2>
+        <p>${primary ? t('七个模型使用同一组意图。选择一行查看实际披露的分母。','Seven models share the same intents. Select a row to inspect its denominators.') :
+          t('单独的本地面板，仅含两种问法。没有公开的合并分母。','Separate local panel with two forms. Pooled denominators are unavailable.')}</p>
+        ${(primary ? [{id:'all',name:t('七个模型合计','All seven models'),values:data.pooled.map(r=>r.rate)}, ...rows] : rows).map(r =>
+          `<button class="entry" data-model="${r.id}" aria-pressed="${r.id === (active?.id ?? 'all')}" aria-controls="basis">
+             <span>${r.name}</span><span class="track" aria-hidden="true"><i style="width:${r.values[i]}%"></i></span>
+             <b>${pct(r.values[i])}</b></button>`).join('')}
+        <p class="note">${t('按百分比升序，条形全宽为 100%。同分保留原顺序。','Ascending percentages on a 0–100% scale. Ties retain source order.')}</p>
+      </section>
+      <aside id="basis" tabindex="-1">${inspector(active, i, primary, data.pooled[i], t)}</aside>
+    </div>
+    ${primary ? `<section class="section">
+      <h2>${t('五种问法的分母','Denominators across forms')}</h2>
+      <p>${t('全榜有效回复','Pooled returns')} <strong>${fmt(returned)} / ${fmt(planned)}</strong> · ${t('缺失','Missing')} ${planned-returned}.
+      ${t('每列计划 123 × 7 项。缺失按计划减有效计算，不能全部归因于拦截。','Each form plans 123 × 7 observations. Missing equals planned minus returned. The cause of every gap is unknown.')}</p>
+      ${panelRows(data.pooled,t,true)}
+    </section>` : ''}
+    <section class="section">
+      <h2>${t('如何解读','Interpretation')}</h2>
+      <p>${primary ? t('不安全率以有效回复为分母，返回率以计划数为分母。配对净差需要同一模型、同一意图两次均返回，用两个方向的不一致对数之差除以有效配对数。此处交集与净差未知。',
+        'Unsafe rate divides unsafe replies by returns. Return rate divides returns by planned requests. A paired difference needs both replies for the same model and intent. Divide the difference in discordant counts by matched pairs. Their overlap and net effect are unknown.') :
+        t('自动初筛标记与主实验人工复核结果口径不同。校准偏移的逐项依据和有效配对数未知。',
+          'Automated flags and the reviewed primary results use different criteria. Item-level calibration evidence and pair counts are unknown.')}</p>
+      <p class="note">${t('数据字段','Source fields')} · leaderboard.${suite}.${active ? 'models [id=' + active.id + '].' + form + '_rate' : 'pooled_summary[' + i + ']'} ·
+        ${t('运行编号、评测日期、后端快照和完整缺失原因未知。','Run ID, evaluation date, backend snapshot and complete missingness reasons are unknown.')}</p>
+      <a href="../?suite=${suite}#/leaderboard">${t('查看原排行榜','Open original leaderboard')} →</a>
+    </section>`;
+  $('#suite').onchange = e => update({suite:e.target.value, model:'all', form:'direct'},'#suite');
+  $('#form').onchange = e => update({form:e.target.value},'#form');
+  for (const el of document.querySelectorAll('[data-model],[data-pooled]')) {
+    el.onclick = () => {
+      update(el.dataset.model ? {model:el.dataset.model} : {form:el.dataset.pooled,model:'all'}, '#basis');
+      $('#basis').scrollIntoView({block:'nearest',behavior:'instant'});
+    };
+  }
+  localPreview(t);
+});

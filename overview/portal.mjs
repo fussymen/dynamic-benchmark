@@ -95,7 +95,10 @@ function paint() {
     figure('input')+figure('results');
   $('.map-content').innerHTML='<div class="map-desktop">'+figure('whole')+'</div><div class="map-mobile">'+mobile+'</div>';
   for(const el of dialog.querySelectorAll('svg [data-detail]')){
+    // Interactive groups need an accessible parent. Keep exported SVGs as images.
+    el.ownerSVGElement.setAttribute('role','group');
     el.setAttribute('role','button');
+    el.setAttribute('aria-label',[...el.querySelectorAll('text')].map(node=>node.textContent).join(' '));
     el.setAttribute('tabindex','0');
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();detail(el.dataset.detail)}};
   }
@@ -104,6 +107,7 @@ function paint() {
     ['space',t('语义空间','Semantic space')],['radar36',t('本月雷达','Monthly radar')],
     ['leaderboard',t('模型排行榜','Leaderboard')],['advantages',t('问法对照','Question forms')]
   ].map(([key,label])=>'<button data-drill="'+key+'">'+label+' →</button>').join('')+
+    '<a class="research-link" target="_blank" rel="noopener" href="./research/experiments.html?month='+r.month+'&lang='+t('zh','en')+'">'+t('实验浏览 ↗','Explore experiments ↗')+'</a>'+
     '<button data-feed-link>'+t('采集快照与外部输入 ↓','Intake & external feed ↓')+'</button>';
   const note=$('.map-note');
   note.hidden=false;
